@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">গ্রাম প্রহরী</string>
+    <string name="emergency_channel_name">গ্রামের জরুরি সতর্কতা</string>
+    <string name="emergency_channel_desc">চোর/ডাকাত, আগুন এবং অসুস্থতার জন্য উচ্চ-অগ্রাধিকার জরুরি অ্যালার্ম</string>
+    <string name="btn_theft">চোর / ডাকাত</string>
+    <string name="btn_fire">আগুন</string>
+    <string name="btn_medical">অসুস্থ / অন্যান্য</string>
+    <string name="dismiss_alarm">সতর্কতা দেখেছি ও শব্দ বন্ধ করুন</string>
+    <string name="open_map">মানচিত্রে অবস্থান দেখুন</string>
+</resources>

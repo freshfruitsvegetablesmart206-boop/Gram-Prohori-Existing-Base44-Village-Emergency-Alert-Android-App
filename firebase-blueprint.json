@@ -1,0 +1,250 @@
+{
+  "entities": {
+    "MemberPublicProfile": {
+      "title": "MemberPublicProfile",
+      "description": "Public community profile for a Gram Prohori member without PII such as phone numbers.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Full name of the registered community member."
+        },
+        "village": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Village or para name in Bangladesh."
+        },
+        "ward": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Ward or union identifier."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["member", "super_admin"],
+          "description": "Authorization role."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"],
+          "description": "Account status controlled by the Super Admin."
+        },
+        "preferredLang": {
+          "type": "string",
+          "enum": ["bn", "en"],
+          "description": "Preferred UI language."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "village",
+        "ward",
+        "role",
+        "status",
+        "preferredLang",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemberPrivateContact": {
+      "title": "MemberPrivateContact",
+      "description": "Strictly isolated PII contact record (phone number) accessible only to the owner and Super Admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^(\\+?880|0)?1[3-9][0-9]{8}$",
+          "description": "Bangladesh mobile number visible only to the owner and Super Admin."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["uid", "phone", "updatedAt"]
+    },
+    "FcmDeviceToken": {
+      "title": "FcmDeviceToken",
+      "description": "Firebase Cloud Messaging device registration token for push alerts.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "token": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 512,
+          "description": "FCM device registration token."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android", "web"],
+          "description": "Client platform type."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of token registration."
+        }
+      },
+      "required": ["uid", "token", "platform", "updatedAt"]
+    },
+    "EmergencyAlert": {
+      "title": "EmergencyAlert",
+      "description": "Zero-text one-tap emergency alert broadcast to the village community.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Alert document ID."
+        },
+        "communityId": {
+          "type": "string",
+          "enum": ["gram_prohori_bd"],
+          "description": "Community scope identifier."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["THEFT_ROBBERY", "FIRE", "MEDICAL_OTHER"],
+          "description": "Fixed emergency category without free-text reporting."
+        },
+        "reporterUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the member who triggered the emergency button."
+        },
+        "reporterName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display name of the reporting member."
+        },
+        "village": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Village or para location label."
+        },
+        "ward": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Ward identifier."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "GPS latitude (-90 to 90), or 0 when unavailable."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "GPS longitude (-180 to 180), or 0 when unavailable."
+        },
+        "accuracyMeters": {
+          "type": "number",
+          "description": "GPS accuracy in meters (0 to 50000)."
+        },
+        "hasGpsFix": {
+          "type": "boolean",
+          "description": "Whether live GPS coordinates were acquired."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "resolved"],
+          "description": "Alert lifecycle status."
+        },
+        "resolvedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of admin or reporter who resolved the alert, empty string when active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when emergency was triggered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest status update."
+        }
+      },
+      "required": [
+        "id",
+        "communityId",
+        "type",
+        "reporterUid",
+        "reporterName",
+        "village",
+        "ward",
+        "latitude",
+        "longitude",
+        "accuracyMeters",
+        "hasGpsFix",
+        "status",
+        "resolvedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/members/{uid}": {
+      "schema": { "$ref": "#/entities/MemberPublicProfile" },
+      "description": "Member public profile directory (contains no phone numbers)."
+    },
+    "/members/{uid}/private/{docId}": {
+      "schema": { "$ref": "#/entities/MemberPrivateContact" },
+      "description": "Isolated PII subcollection storing member phone numbers (docId = 'contact')."
+    },
+    "/members/{uid}/fcmTokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/FcmDeviceToken" },
+      "description": "Device FCM push notification tokens owned by the member."
+    },
+    "/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/EmergencyAlert" },
+      "description": "Zero-text emergency alerts visible to registered community members."
+    }
+  }
+}

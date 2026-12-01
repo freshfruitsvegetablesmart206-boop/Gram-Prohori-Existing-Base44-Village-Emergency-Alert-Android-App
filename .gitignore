@@ -1,0 +1,18 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+
+# Android & Firebase secrets (never commit to git)
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/app/google-services.json
+*.keystore
+*.jks
+firebase/functions/lib/
+firebase/functions/node_modules/

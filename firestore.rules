@@ -1,0 +1,267 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Hardened Global Helpers
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Single bootstrapped Super Admin (verified email claim)
+    function isSuperAdmin() {
+      return isVerifiedUser() && request.auth.token.email.lower() == 'freshfruitsvegetablesmart206@gmail.com';
+    }
+
+    function isActiveMember() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.status == 'active';
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidMemberPublicProfile(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'village', 'ward', 'role', 'status', 'preferredLang', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'village', 'ward', 'role', 'status', 'preferredLang', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == uid && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80
+        && data.village is string && data.village.size() >= 2 && data.village.size() <= 100
+        && data.ward is string && data.ward.size() >= 1 && data.ward.size() <= 40
+        && data.role in ['member', 'super_admin']
+        && data.status in ['active', 'suspended']
+        && data.preferredLang in ['bn', 'en']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateContact(data, uid) {
+      return data.keys().hasAll(['uid', 'phone', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'phone', 'updatedAt'])
+        && data.uid is string && data.uid == uid && isValidId(data.uid)
+        && data.phone is string
+        && data.phone.size() >= 10 && data.phone.size() <= 16
+        && data.phone.matches('^(\\+?880|0)?1[3-9][0-9]{8}$')
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFcmToken(data, uid) {
+      return data.keys().hasAll(['uid', 'token', 'platform', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'token', 'platform', 'updatedAt'])
+        && data.uid is string && data.uid == uid && isValidId(data.uid)
+        && data.token is string && data.token.size() >= 20 && data.token.size() <= 512
+        && data.platform in ['android', 'web']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEmergencyAlert(data, alertId) {
+      return data.keys().hasAll([
+          'id', 'communityId', 'type', 'reporterUid', 'reporterName',
+          'village', 'ward', 'latitude', 'longitude', 'accuracyMeters',
+          'hasGpsFix', 'status', 'resolvedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'communityId', 'type', 'reporterUid', 'reporterName',
+          'village', 'ward', 'latitude', 'longitude', 'accuracyMeters',
+          'hasGpsFix', 'status', 'resolvedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == alertId && isValidId(data.id)
+        && data.communityId == 'gram_prohori_bd'
+        && data.type in ['THEFT_ROBBERY', 'FIRE', 'MEDICAL_OTHER']
+        && data.reporterUid is string && isValidId(data.reporterUid)
+        && data.reporterName is string && data.reporterName.size() >= 2 && data.reporterName.size() <= 80
+        && data.village is string && data.village.size() >= 2 && data.village.size() <= 100
+        && data.ward is string && data.ward.size() >= 1 && data.ward.size() <= 40
+        && (data.latitude is int || data.latitude is float) && data.latitude >= -90 && data.latitude <= 90
+        && (data.longitude is int || data.longitude is float) && data.longitude >= -180 && data.longitude <= 180
+        && (data.accuracyMeters is int || data.accuracyMeters is float) && data.accuracyMeters >= 0 && data.accuracyMeters <= 50000
+        && data.hasGpsFix is bool
+        && data.status in ['active', 'resolved']
+        && data.resolvedByUid is string && data.resolvedByUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /members/{uid} (NO phone numbers stored here)
+    // -------------------------------------------------------------------------
+    match /members/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (isOwner(uid) || isSuperAdmin());
+      allow list: if isVerifiedUser() && (isSuperAdmin() || resource.data.uid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && isValidMemberPublicProfile(incoming(), uid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(uid) && incoming().role == 'member' && incoming().status == 'active')
+          || (isSuperAdmin() && (isOwner(uid) ? incoming().role == 'super_admin' : incoming().role == 'member'))
+        );
+
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && isValidMemberPublicProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().role == existing().role
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isSuperAdmin()
+            && (uid != request.auth.uid || incoming().status == 'active')
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'village', 'ward', 'status', 'preferredLang', 'updatedAt'])
+          )
+          || (
+            isOwner(uid)
+            && existing().status == 'active'
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'village', 'ward', 'preferredLang', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isSuperAdmin() && isValidId(uid) && uid != request.auth.uid;
+
+      // -----------------------------------------------------------------------
+      // Subcollection: /members/{uid}/private/{docId} (PII: phone number)
+      // -----------------------------------------------------------------------
+      match /private/{docId} {
+        allow get: if isVerifiedUser() && isValidId(uid) && docId == 'contact' && (isOwner(uid) || isSuperAdmin());
+        allow list: if isVerifiedUser() && (isSuperAdmin() || resource.data.uid == request.auth.uid);
+
+        allow create: if isVerifiedUser()
+          && isValidId(uid)
+          && docId == 'contact'
+          && isValidPrivateContact(incoming(), uid)
+          && incoming().updatedAt == request.time
+          && (isOwner(uid) || isSuperAdmin());
+
+        allow update: if isVerifiedUser()
+          && isValidId(uid)
+          && docId == 'contact'
+          && isValidPrivateContact(incoming(), uid)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'updatedAt'])
+          && (isOwner(uid) || isSuperAdmin());
+
+        allow delete: if isSuperAdmin() && isValidId(uid) && docId == 'contact' && uid != request.auth.uid;
+      }
+
+      // -----------------------------------------------------------------------
+      // Subcollection: /members/{uid}/fcmTokens/{tokenId}
+      // -----------------------------------------------------------------------
+      match /fcmTokens/{tokenId} {
+        allow get: if isVerifiedUser() && isValidId(uid) && isValidId(tokenId) && (isOwner(uid) || isSuperAdmin());
+        allow list: if isVerifiedUser() && (isSuperAdmin() || resource.data.uid == request.auth.uid);
+
+        allow create: if isVerifiedUser()
+          && isValidId(uid)
+          && isValidId(tokenId)
+          && isOwner(uid)
+          && isValidFcmToken(incoming(), uid)
+          && incoming().updatedAt == request.time
+          && (isSuperAdmin() || isActiveMember());
+
+        allow update: if isVerifiedUser()
+          && isValidId(uid)
+          && isValidId(tokenId)
+          && isOwner(uid)
+          && isValidFcmToken(incoming(), uid)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['token', 'platform', 'updatedAt'])
+          && (isSuperAdmin() || isActiveMember());
+
+        allow delete: if isVerifiedUser() && isValidId(uid) && isValidId(tokenId) && (isOwner(uid) || isSuperAdmin());
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /alerts/{alertId} (Zero-Text Emergency Alerts)
+    // -------------------------------------------------------------------------
+    match /alerts/{alertId} {
+      allow get: if isVerifiedUser() && isValidId(alertId) && (isSuperAdmin() || isActiveMember());
+      allow list: if isVerifiedUser() && (
+        isSuperAdmin()
+        || (resource.data.communityId == 'gram_prohori_bd' && resource.data.status in ['active', 'resolved'])
+      );
+
+      allow create: if isVerifiedUser()
+        && isValidId(alertId)
+        && isValidEmergencyAlert(incoming(), alertId)
+        && incoming().reporterUid == request.auth.uid
+        && incoming().status == 'active'
+        && incoming().resolvedByUid == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isSuperAdmin() || isActiveMember());
+
+      allow update: if isVerifiedUser()
+        && isValidId(alertId)
+        && isValidEmergencyAlert(incoming(), alertId)
+        && incoming().id == existing().id
+        && incoming().communityId == existing().communityId
+        && incoming().type == existing().type
+        && incoming().reporterUid == existing().reporterUid
+        && incoming().reporterName == existing().reporterName
+        && incoming().village == existing().village
+        && incoming().ward == existing().ward
+        && incoming().latitude == existing().latitude
+        && incoming().longitude == existing().longitude
+        && incoming().accuracyMeters == existing().accuracyMeters
+        && incoming().hasGpsFix == existing().hasGpsFix
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isSuperAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'resolvedByUid', 'updatedAt'])
+            && (incoming().status == 'active' ? incoming().resolvedByUid == '' : isValidId(incoming().resolvedByUid))
+          )
+          || (
+            existing().status == 'active'
+            && incoming().status == 'resolved'
+            && incoming().resolvedByUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'resolvedByUid', 'updatedAt'])
+            && existing().reporterUid == request.auth.uid
+            && isActiveMember()
+          )
+        );
+
+      allow delete: if isSuperAdmin() && isValidId(alertId);
+    }
+  }
+}

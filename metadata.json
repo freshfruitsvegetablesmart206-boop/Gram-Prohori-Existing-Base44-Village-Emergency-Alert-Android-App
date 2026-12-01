@@ -1,0 +1,6 @@
+{
+  "name": "Gram Prohori (গ্রাম প্রহরী)",
+  "description": "Rural community emergency alert application for Bangladesh with one-tap Bengali/English emergency reporting, GPS location sharing, strict member phone-number privacy, and Super Admin governance.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
