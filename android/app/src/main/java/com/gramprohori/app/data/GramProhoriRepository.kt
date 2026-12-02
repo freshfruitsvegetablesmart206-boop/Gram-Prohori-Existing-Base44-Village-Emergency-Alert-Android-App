@@ -558,7 +558,7 @@ class GramProhoriRepository {
                 )
             )
             .await()
-        val data = result.data as? Map<*, *> ?: error("Invalid AI Assistant response")
+        val data = result.getData() as? Map<*, *> ?: error("Invalid AI Assistant response")
         val answer = (data["answer"] as? String)?.trim().orEmpty()
         require(answer.isNotEmpty()) { "Empty AI response" }
         return AiAssistantReply(

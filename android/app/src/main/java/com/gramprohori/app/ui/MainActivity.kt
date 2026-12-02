@@ -125,17 +125,16 @@ fun GramProhoriRootScreen(repository: GramProhoriRepository) {
     }
 
     fun checkBatteryNeeded(): Boolean {
-        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val pm = context.getSystemService(PowerManager::class.java) ?: return false
         return !pm.isIgnoringBatteryOptimizations(context.packageName)
     }
 
     fun checkFullScreenIntentNeeded(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            !nm.canUseFullScreenIntent()
-        } else {
-            false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return false
         }
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return false
+        return !nm.canUseFullScreenIntent()
     }
 
     var needsNotificationPermission by remember { mutableStateOf(checkNotificationNeeded()) }
