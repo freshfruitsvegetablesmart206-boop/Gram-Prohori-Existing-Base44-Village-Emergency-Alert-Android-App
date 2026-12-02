@@ -16,7 +16,10 @@ service cloud.firestore {
     }
 
     function isVerifiedUser() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+      return isSignedIn()
+        && ('email' in request.auth.token)
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
     }
 
     function isValidId(id) {
@@ -35,7 +38,7 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
-    // Single bootstrapped Super Admin (verified email claim)
+    // Single bootstrapped Super Admin (verified Firebase Auth email claim)
     function isSuperAdmin() {
       return isVerifiedUser() && request.auth.token.email.lower() == 'freshfruitsvegetablesmart206@gmail.com';
     }
@@ -61,7 +64,7 @@ service cloud.firestore {
         && data.village is string && data.village.size() >= 2 && data.village.size() <= 100
         && data.ward is string && data.ward.size() >= 1 && data.ward.size() <= 40
         && data.role in ['member', 'super_admin']
-        && data.status in ['active', 'suspended']
+        && data.status in ['pending', 'active', 'suspended']
         && data.preferredLang in ['bn', 'en']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -114,6 +117,150 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidAppSettings(data, settingId) {
+      return settingId == 'appSettings'
+        && data.keys().hasAll(['id', 'communityName', 'sirenEnabled', 'defaultLang', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'communityName', 'sirenEnabled', 'defaultLang', 'updatedAt'])
+        && data.id == 'appSettings'
+        && data.communityName is string && data.communityName.size() >= 2 && data.communityName.size() <= 100
+        && data.sirenEnabled is bool
+        && data.defaultLang in ['bn', 'en']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEmergencyContacts(data, settingId) {
+      return settingId == 'emergencyContacts'
+        && data.keys().hasAll([
+          'id', 'villageAddressBn', 'villageAddressEn',
+          'policeStationLabel', 'policeStationPhone',
+          'fireStationLabel', 'fireStationPhone',
+          'ambulanceLabel', 'ambulancePhone', 'secondaryAmbulancePhone', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'villageAddressBn', 'villageAddressEn',
+          'policeStationLabel', 'policeStationPhone',
+          'fireStationLabel', 'fireStationPhone',
+          'ambulanceLabel', 'ambulancePhone', 'secondaryAmbulancePhone', 'updatedAt'
+        ])
+        && data.id == 'emergencyContacts'
+        && data.villageAddressBn is string && data.villageAddressBn.size() >= 2 && data.villageAddressBn.size() <= 160
+        && data.villageAddressEn is string && data.villageAddressEn.size() >= 2 && data.villageAddressEn.size() <= 160
+        && data.policeStationLabel is string && data.policeStationLabel.size() >= 2 && data.policeStationLabel.size() <= 100
+        && data.policeStationPhone is string && data.policeStationPhone.size() <= 20 && data.policeStationPhone.matches('^\\+?[0-9\\-]{0,20}$')
+        && data.fireStationLabel is string && data.fireStationLabel.size() >= 2 && data.fireStationLabel.size() <= 100
+        && data.fireStationPhone is string && data.fireStationPhone.size() <= 20 && data.fireStationPhone.matches('^\\+?[0-9\\-]{0,20}$')
+        && data.ambulanceLabel is string && data.ambulanceLabel.size() >= 2 && data.ambulanceLabel.size() <= 100
+        && data.ambulancePhone is string && data.ambulancePhone.size() <= 20 && data.ambulancePhone.matches('^\\+?[0-9\\-]{0,20}$')
+        && data.secondaryAmbulancePhone is string && data.secondaryAmbulancePhone.size() <= 20 && data.secondaryAmbulancePhone.matches('^\\+?[0-9\\-]{0,20}$')
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidIssueReport(data, reportId) {
+      return data.keys().hasAll([
+          'id', 'reporterUid', 'reporterName', 'category', 'platform',
+          'summary', 'details', 'diagnostics', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'reporterUid', 'reporterName', 'category', 'platform',
+          'summary', 'details', 'diagnostics', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == reportId && isValidId(data.id)
+        && data.reporterUid is string && isValidId(data.reporterUid)
+        && data.reporterName is string && data.reporterName.size() >= 2 && data.reporterName.size() <= 80
+        && data.category in ['PUSH_NOTIFICATION', 'LOGIN_APPROVAL', 'LOCATION_GPS', 'CONTACTS_DIALER', 'UI_BUG', 'OTHER']
+        && data.platform in ['android', 'web']
+        && data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 120
+        && data.details is string && data.details.size() >= 5 && data.details.size() <= 1000
+        && data.diagnostics is string && data.diagnostics.size() <= 500
+        && data.status in ['open', 'resolved']
+        && data.adminNote is string && data.adminNote.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEmergencyContact(data, contactId) {
+      return data.keys().hasAll([
+          'id', 'name', 'phone', 'category', 'location', 'displayOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'phone', 'category', 'location', 'displayOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == contactId && isValidId(data.id)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.phone is string && data.phone.size() >= 3 && data.phone.size() <= 20
+        && data.phone.matches('^\\+?[0-9][0-9\\-\\s]{2,19}$')
+        && data.category in ['POLICE_STATION', 'FIRE_SERVICE', 'AMBULANCE', 'HOSPITAL', 'OTHER']
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 120
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /config/{settingId} (Super Admin App Settings & Emergency Contacts)
+    // -------------------------------------------------------------------------
+    match /config/{settingId} {
+      allow get: if isVerifiedUser() && isValidId(settingId) && settingId in ['appSettings', 'emergencyContacts'];
+
+      allow create: if isSuperAdmin()
+        && isValidId(settingId)
+        && incoming().updatedAt == request.time
+        && (
+          isValidAppSettings(incoming(), settingId)
+          || isValidEmergencyContacts(incoming(), settingId)
+        );
+
+      allow update: if isSuperAdmin()
+        && isValidId(settingId)
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isValidAppSettings(incoming(), settingId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['communityName', 'sirenEnabled', 'defaultLang', 'updatedAt'])
+          )
+          || (
+            isValidEmergencyContacts(incoming(), settingId)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'villageAddressBn', 'villageAddressEn',
+              'policeStationLabel', 'policeStationPhone',
+              'fireStationLabel', 'fireStationPhone',
+              'ambulanceLabel', 'ambulancePhone', 'secondaryAmbulancePhone', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /emergencyContacts/{contactId} (Dynamic Contacts - Super Admin Writes)
+    // -------------------------------------------------------------------------
+    match /emergencyContacts/{contactId} {
+      allow get: if isVerifiedUser() && isValidId(contactId);
+      allow list: if isVerifiedUser()
+        && resource.data.phone is string
+        && resource.data.category in ['POLICE_STATION', 'FIRE_SERVICE', 'AMBULANCE', 'HOSPITAL', 'OTHER'];
+
+      allow create: if isSuperAdmin()
+        && isValidId(contactId)
+        && isValidEmergencyContact(incoming(), contactId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSuperAdmin()
+        && isValidId(contactId)
+        && isValidEmergencyContact(incoming(), contactId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'phone', 'category', 'location', 'displayOrder', 'updatedAt'
+        ]);
+
+      allow delete: if isSuperAdmin() && isValidId(contactId);
+    }
+
     // -------------------------------------------------------------------------
     // Collection: /members/{uid} (NO phone numbers stored here)
     // -------------------------------------------------------------------------
@@ -121,14 +268,21 @@ service cloud.firestore {
       allow get: if isVerifiedUser() && isValidId(uid) && (isOwner(uid) || isSuperAdmin());
       allow list: if isVerifiedUser() && (isSuperAdmin() || resource.data.uid == request.auth.uid);
 
+      // Ordinary members ALWAYS start as 'pending' and must be approved by Super Admin
       allow create: if isVerifiedUser()
         && isValidId(uid)
         && isValidMemberPublicProfile(incoming(), uid)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
         && (
-          (isOwner(uid) && incoming().role == 'member' && incoming().status == 'active')
-          || (isSuperAdmin() && (isOwner(uid) ? incoming().role == 'super_admin' : incoming().role == 'member'))
+          (isOwner(uid) && !isSuperAdmin() && incoming().role == 'member' && incoming().status == 'pending')
+          || (
+            isSuperAdmin() && (
+              isOwner(uid)
+                ? (incoming().role == 'super_admin' && incoming().status == 'active')
+                : (incoming().role == 'member' && incoming().status in ['pending', 'active'])
+            )
+          )
         );
 
       allow update: if isVerifiedUser()
@@ -262,6 +416,45 @@ service cloud.firestore {
         );
 
       allow delete: if isSuperAdmin() && isValidId(alertId);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /issueReports/{reportId} (Technical Issue Reports)
+    // -------------------------------------------------------------------------
+    match /issueReports/{reportId} {
+      allow get: if isVerifiedUser() && isValidId(reportId) && (
+        isSuperAdmin() || resource.data.reporterUid == request.auth.uid
+      );
+
+      allow list: if isVerifiedUser() && (
+        isSuperAdmin() || resource.data.reporterUid == request.auth.uid
+      );
+
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidIssueReport(incoming(), reportId)
+        && incoming().reporterUid == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().adminNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSuperAdmin()
+        && isValidId(reportId)
+        && isValidIssueReport(incoming(), reportId)
+        && incoming().id == existing().id
+        && incoming().reporterUid == existing().reporterUid
+        && incoming().reporterName == existing().reporterName
+        && incoming().category == existing().category
+        && incoming().platform == existing().platform
+        && incoming().summary == existing().summary
+        && incoming().details == existing().details
+        && incoming().diagnostics == existing().diagnostics
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+
+      allow delete: if isSuperAdmin() && isValidId(reportId);
     }
   }
 }

@@ -21,24 +21,35 @@ import com.gramprohori.app.ui.LockScreenAlertActivity
 
 class EmergencyMessagingService : FirebaseMessagingService() {
 
+    companion object {
+        fun tokenDocumentId(token: String): String {
+            val digest = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(token.toByteArray(Charsets.UTF_8))
+            val hex = digest.joinToString("") { "%02x".format(it) }
+            return "android_${hex.take(24)}"
+        }
+    }
+
     override fun onNewToken(token: String) {
         super.onNewToken(token)
         val uid = Firebase.auth.currentUser?.uid ?: return
         if (token.length < 20) return
-        val db = FirebaseFirestore.getInstance(
-            FirebaseApp.getInstance(),
-            GramProhoriApp.FIRESTORE_DATABASE_ID
-        )
-        db.collection("members").document(uid)
-            .collection("fcmTokens").document("android_${uid.take(24)}")
-            .set(
-                mapOf(
-                    "uid" to uid,
-                    "token" to token,
-                    "platform" to "android",
-                    "updatedAt" to FieldValue.serverTimestamp()
-                )
+        runCatching {
+            val db = FirebaseFirestore.getInstance(
+                FirebaseApp.getInstance(),
+                GramProhoriApp.FIRESTORE_DATABASE_ID
             )
+            db.collection("members").document(uid)
+                .collection("fcmTokens").document(tokenDocumentId(token))
+                .set(
+                    mapOf(
+                        "uid" to uid,
+                        "token" to token,
+                        "platform" to "android",
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+        }
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
@@ -56,13 +67,15 @@ class EmergencyMessagingService : FirebaseMessagingService() {
         val hasGpsFix = data["hasGpsFix"]?.toBooleanStrictOrNull() ?: false
 
         // Acquire brief WakeLock so screen wakes reliably even when device is locked/dozing
-        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-        @Suppress("DEPRECATION")
-        val wakeLock = powerManager.newWakeLock(
-            PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE,
-            "GramProhori:EmergencyWakeLock"
-        )
-        wakeLock.acquire(15_000L)
+        runCatching {
+            val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+            @Suppress("DEPRECATION")
+            val wakeLock = powerManager.newWakeLock(
+                PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE,
+                "GramProhori:EmergencyWakeLock"
+            )
+            wakeLock.acquire(15_000L)
+        }
 
         val fullScreenIntent = Intent(this, LockScreenAlertActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -102,6 +115,7 @@ class EmergencyMessagingService : FirebaseMessagingService() {
             .setSound(alarmSound)
             .setVibrate(longArrayOf(0, 600, 300, 600, 300, 800))
             .setAutoCancel(true)
+            .setContentIntent(fullScreenPendingIntent)
             .setFullScreenIntent(fullScreenPendingIntent, true)
             .build()
 

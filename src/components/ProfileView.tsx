@@ -92,7 +92,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <p className="text-xs text-slate-500">
             {profile.role === 'super_admin' ? t.roleSuperAdmin : t.roleMember}
             <span aria-hidden="true"> · </span>
-            {profile.status === 'active' ? t.statusMemberActive : t.statusMemberSuspended}
+            {profile.status === 'active'
+              ? t.statusMemberActive
+              : profile.status === 'pending'
+                ? t.statusMemberPending
+                : t.statusMemberSuspended}
             {email ? ` · ${email}` : ''}
           </p>
         </div>

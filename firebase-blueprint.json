@@ -37,8 +37,8 @@
         },
         "status": {
           "type": "string",
-          "enum": ["active", "suspended"],
-          "description": "Account status controlled by the Super Admin."
+          "enum": ["pending", "active", "suspended"],
+          "description": "Account status controlled by the Super Admin (ordinary registrations start as pending until approved)."
         },
         "preferredLang": {
           "type": "string",
@@ -227,9 +227,284 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Community-wide application configuration writable exclusively by the Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["appSettings"],
+          "description": "Fixed configuration document ID."
+        },
+        "communityName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Display name of the village or union community."
+        },
+        "sirenEnabled": {
+          "type": "boolean",
+          "description": "Whether loud emergency alarm siren is enabled by default for active alerts."
+        },
+        "defaultLang": {
+          "type": "string",
+          "enum": ["bn", "en"],
+          "description": "Default language for community notices."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest settings update."
+        }
+      },
+      "required": ["id", "communityName", "sirenEnabled", "defaultLang", "updatedAt"]
+    },
+    "EmergencyContacts": {
+      "title": "EmergencyContacts",
+      "description": "Verified local emergency contact numbers for Madan Mohan Pur, Sholla, Nawabganj, Dhaka writable exclusively by the Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["emergencyContacts"],
+          "description": "Fixed document ID."
+        },
+        "villageAddressBn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Formatted village address in Bengali."
+        },
+        "villageAddressEn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Formatted village address in English."
+        },
+        "policeStationLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Label for Nawabganj Police Station."
+        },
+        "policeStationPhone": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(\\+?[0-9\\-]{0,20})$",
+          "description": "Verified direct phone number for Nawabganj Police Station."
+        },
+        "fireStationLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Label for nearest Fire Station or Fire Control."
+        },
+        "fireStationPhone": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(\\+?[0-9\\-]{0,20})$",
+          "description": "Verified direct phone number for nearest Fire Station."
+        },
+        "ambulanceLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Label for nearby ambulance provider."
+        },
+        "ambulancePhone": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(\\+?[0-9\\-]{0,20})$",
+          "description": "Verified direct phone number for nearby ambulance service."
+        },
+        "secondaryAmbulancePhone": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(\\+?[0-9\\-]{0,20})$",
+          "description": "Optional verified secondary ambulance / health complex phone."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "id",
+        "villageAddressBn",
+        "villageAddressEn",
+        "policeStationLabel",
+        "policeStationPhone",
+        "fireStationLabel",
+        "fireStationPhone",
+        "ambulanceLabel",
+        "ambulancePhone",
+        "secondaryAmbulancePhone",
+        "updatedAt"
+      ]
+    },
+    "IssueReport": {
+      "title": "IssueReport",
+      "description": "Technical issue report submitted by a verified user and moderated by the Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Issue report document ID."
+        },
+        "reporterUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of the member who reported the technical issue."
+        },
+        "reporterName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display name of the reporting user."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["PUSH_NOTIFICATION", "LOGIN_APPROVAL", "LOCATION_GPS", "CONTACTS_DIALER", "UI_BUG", "OTHER"],
+          "description": "Technical issue category."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android", "web"],
+          "description": "Client platform where issue occurred."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Short issue summary."
+        },
+        "details": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000,
+          "description": "Detailed description of the error or issue."
+        },
+        "diagnostics": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Non-PII client diagnostics such as Android OS version and permission flags."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved"],
+          "description": "Resolution status controlled by Super Admin."
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional note from Super Admin when resolving."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "reporterUid",
+        "reporterName",
+        "category",
+        "platform",
+        "summary",
+        "details",
+        "diagnostics",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmergencyContact": {
+      "title": "EmergencyContact",
+      "description": "Dynamic emergency contact entry (Police Station, Fire Service, Ambulance, Hospital, or Other) manageable solely by the Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Emergency contact document ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Station, hospital, or responder display name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^\\+?[0-9][0-9\\-\\s]{2,19}$",
+          "description": "Validated emergency phone number or hotline."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["POLICE_STATION", "FIRE_SERVICE", "AMBULANCE", "HOSPITAL", "OTHER"],
+          "description": "Emergency service category."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Service area or station location."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Sort order index (0 to 1000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "phone",
+        "category",
+        "location",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
+    "/config/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Community configuration documents ('appSettings' and 'emergencyContacts') writable only by Super Admin."
+    },
+    "/emergencyContacts/{contactId}": {
+      "schema": { "$ref": "#/entities/EmergencyContact" },
+      "description": "Dynamic emergency contacts synced in real time across all verified members and writable solely by the Super Admin."
+    },
     "/members/{uid}": {
       "schema": { "$ref": "#/entities/MemberPublicProfile" },
       "description": "Member public profile directory (contains no phone numbers)."
@@ -245,6 +520,10 @@
     "/alerts/{alertId}": {
       "schema": { "$ref": "#/entities/EmergencyAlert" },
       "description": "Zero-text emergency alerts visible to registered community members."
+    },
+    "/issueReports/{reportId}": {
+      "schema": { "$ref": "#/entities/IssueReport" },
+      "description": "Technical issue reports visible only to the reporter and Super Admin."
     }
   }
 }

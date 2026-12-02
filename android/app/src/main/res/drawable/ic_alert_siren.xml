@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <!-- Outer soft glow -->
+    <path
+        android:fillColor="#FCA5A5"
+        android:fillAlpha="0.35"
+        android:pathData="M22,22 m-19,0 a19,19 0 1,0 38,0 a19,19 0 1,0 -38,0" />
+    <!-- Rays -->
+    <path
+        android:fillColor="#FEF08A"
+        android:pathData="M21,4 L23,4 L23,9 L21,9 Z M9,9 L11,7 L14,10 L12,12 Z M35,9 L33,7 L30,10 L32,12 Z M6,19 L10,19 L10,21 L6,21 Z M34,19 L38,19 L38,21 L34,21 Z" />
+    <!-- Siren dome -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M14,29 L14,20 C14,15.5 17.5,12 22,12 C26.5,12 30,15.5 30,20 L30,29 Z" />
+    <path
+        android:fillColor="#FEE2E2"
+        android:pathData="M16,29 L16,20 C16,16.7 18.7,14 22,14 C25.3,14 28,16.7 28,20 L28,29 Z" />
+    <!-- Inner bulb -->
+    <path
+        android:fillColor="#F97316"
+        android:pathData="M20,28 L20,20 C20,18.9 20.9,18 22,18 C23.1,18 24,18.9 24,20 L24,28 Z" />
+    <!-- Base -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M11,29 L33,29 L35,34 L9,34 Z" />
+    <path
+        android:fillColor="#475569"
+        android:pathData="M12,29 L32,29 L32,31 L12,31 Z" />
+</vector>

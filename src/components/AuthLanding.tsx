@@ -6,25 +6,43 @@ import { translations } from '../i18n';
 interface AuthLandingProps {
   lang: Language;
   onToggleLang: () => void;
-  onSignIn: () => Promise<void>;
+  onSignInGoogle: () => Promise<void>;
+  onSignInEmail: (email: string, password: string, isSignUp: boolean) => Promise<void>;
 }
 
 export const AuthLanding: React.FC<AuthLandingProps> = ({
   lang,
   onToggleLang,
-  onSignIn,
+  onSignInGoogle,
+  onSignInEmail,
 }) => {
   const t = translations[lang];
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isSignUp, setIsSignUp] = useState(false);
 
-  const handleLogin = async () => {
+  const handleGoogleLogin = async () => {
     setError(null);
     setLoading(true);
     try {
-      await onSignIn();
+      await onSignInGoogle();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      await onSignInEmail(email.trim(), password, isSignUp);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Email authentication failed');
     } finally {
       setLoading(false);
     }
@@ -96,8 +114,8 @@ export const AuthLanding: React.FC<AuthLandingProps> = ({
         </section>
 
         <section className="lg:col-span-5">
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
-            <div className="space-y-2">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
+            <div className="space-y-1.5">
               <h2 className="text-xl font-bold text-slate-900">{t.appName}</h2>
               <p className="text-sm text-slate-600">{t.registerSubtitle}</p>
             </div>
@@ -113,12 +131,68 @@ export const AuthLanding: React.FC<AuthLandingProps> = ({
 
             <button
               type="button"
-              onClick={handleLogin}
+              onClick={handleGoogleLogin}
               disabled={loading}
-              className="w-full min-h-[52px] px-5 py-3.5 rounded-xl bg-slate-900 text-white font-semibold text-base hover:bg-slate-800 active:scale-[0.99] transition-all disabled:opacity-60 flex items-center justify-center gap-3"
+              className="w-full min-h-[50px] px-5 py-3 rounded-xl bg-slate-900 text-white font-semibold text-base hover:bg-slate-800 active:scale-[0.99] transition-all disabled:opacity-60 flex items-center justify-center gap-3"
             >
               <span>{loading ? t.saving : t.signInWithGoogle}</span>
             </button>
+
+            <div className="relative py-1">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-slate-200" />
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-white px-2 text-slate-500">{t.orEmailDivider}</span>
+              </div>
+            </div>
+
+            <form onSubmit={handleEmailSubmit} className="space-y-3">
+              <div className="space-y-1">
+                <label htmlFor="auth-email" className="block text-xs font-semibold text-slate-700">
+                  {t.emailLabel}
+                </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="auth-password" className="block text-xs font-semibold text-slate-700">
+                  {t.passwordLabel}
+                </label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-semibold text-sm hover:bg-slate-50 disabled:opacity-60"
+              >
+                {isSignUp ? t.createEmailAccount : t.signInWithEmail}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsSignUp((v) => !v)}
+                className="w-full text-xs font-semibold text-slate-600 hover:text-slate-900 pt-1"
+              >
+                {isSignUp ? t.switchToSignIn : t.switchToRegister}
+              </button>
+            </form>
 
             <p className="text-xs text-slate-500 leading-relaxed">
               {t.fieldPhonePrivacyHint}

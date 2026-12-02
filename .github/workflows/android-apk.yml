@@ -5,10 +5,24 @@ on:
     branches:
       - main
       - master
+    tags:
+      - 'v*.*.*'
     paths:
       - 'android/**'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'Android versionCode override (integer, e.g. 3)'
+        required: false
+        default: ''
+      version_name:
+        description: 'Android versionName override (e.g. 1.2.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
 
 jobs:
   build-release-apk:
@@ -25,8 +39,41 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Set up Android SDK (Stable Command-Line Tools 11076708)
+        run: |
+          SDK_DIR="$HOME/android-sdk"
+          mkdir -p "$SDK_DIR/cmdline-tools"
+
+          curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdline-tools.zip
+          mkdir -p /tmp/cmdline-extract
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-extract
+          if [ -d "/tmp/cmdline-extract/cmdline-tools" ]; then
+            mv /tmp/cmdline-extract/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
+          else
+            mv /tmp/cmdline-extract "$SDK_DIR/cmdline-tools/latest"
+          fi
+          rm -rf /tmp/cmdline-tools.zip /tmp/cmdline-extract
+
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "$SDK_DIR/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
+          printf 'sdk.dir=%s\n' "$SDK_DIR" > android/local.properties
+
+          SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          chmod +x "$SDKMANAGER"
+
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null
+          set -o pipefail
+
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" --version
+          ls -la "$SDK_DIR/platforms" "$SDK_DIR/build-tools"
 
       - name: Set up Gradle 8.10.2
         uses: gradle/actions/setup-gradle@v4
@@ -41,7 +88,8 @@ jobs:
             echo "::error::Missing secret GOOGLE_SERVICES_JSON_BASE64. Encode android/app/google-services.json with base64 and add it under GitHub Settings -> Secrets and variables -> Actions."
             exit 1
           fi
-          echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '[:space:]' | base64 --decode > android/app/google-services.json
+          python3 -m json.tool android/app/google-services.json > /dev/null
 
       - name: Configure release signing keystore
         env:
@@ -51,13 +99,13 @@ jobs:
           SECRET_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -n "$SECRET_KEYSTORE_BASE64" ] && [ -n "$SECRET_KEYSTORE_PASSWORD" ] && [ -n "$SECRET_KEY_ALIAS" ] && [ -n "$SECRET_KEY_PASSWORD" ]; then
-            echo "$SECRET_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+            printf '%s' "$SECRET_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/release.keystore"
             echo "SIGN_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
             echo "SIGN_KEYSTORE_PASSWORD=$SECRET_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
             echo "SIGN_KEY_ALIAS=$SECRET_KEY_ALIAS" >> "$GITHUB_ENV"
             echo "SIGN_KEY_PASSWORD=$SECRET_KEY_PASSWORD" >> "$GITHUB_ENV"
           else
-            echo "::warning::ANDROID_KEYSTORE_* secrets not set. Generating a temporary signing keystore so release APK compiles, but Google Sign-In requires registering a permanent keystore SHA-1 in Firebase Console."
+            echo "::warning::ANDROID_KEYSTORE_* secrets not set. Generating a temporary signing keystore so release APK compiles, but Google Sign-In and seamless app updates require registering a permanent keystore SHA-1 in Firebase Console."
             keytool -genkeypair -v -keystore "$RUNNER_TEMP/temp-release.keystore" \
               -storepass temp123456 -keypass temp123456 -alias gramprohori \
               -keyalg RSA -keysize 2048 -validity 365 \
@@ -68,18 +116,39 @@ jobs:
             echo "SIGN_KEY_PASSWORD=temp123456" >> "$GITHUB_ENV"
           fi
 
-      - name: Build Android Release APK
+      - name: Resolve Release Version Metadata
+        run: |
+          if [ -n "${{ github.event.inputs.version_code }}" ]; then
+            echo "APP_VERSION_CODE=${{ github.event.inputs.version_code }}" >> "$GITHUB_ENV"
+          fi
+          if [ -n "${{ github.event.inputs.version_name }}" ]; then
+            echo "APP_VERSION_NAME=${{ github.event.inputs.version_name }}" >> "$GITHUB_ENV"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG_VER="${GITHUB_REF_NAME#v}"
+            echo "APP_VERSION_NAME=$TAG_VER" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build Android Debug & Release APKs
         env:
           ANDROID_KEYSTORE_PATH: ${{ env.SIGN_KEYSTORE_PATH }}
           ANDROID_KEYSTORE_PASSWORD: ${{ env.SIGN_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ env.SIGN_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ env.SIGN_KEY_PASSWORD }}
         run: |
-          gradle -p android assembleRelease --no-daemon --stacktrace
+          gradle -p android assembleDebug assembleRelease --no-daemon --stacktrace
 
-      - name: Verify APK output
+      - name: Verify APK outputs
         run: |
+          ls -lh android/app/build/outputs/apk/debug/
           ls -lh android/app/build/outputs/apk/release/
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gram-prohori-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
@@ -88,3 +157,12 @@ jobs:
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release for Version Tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/apk/debug/*.apk
+          generate_release_notes: true

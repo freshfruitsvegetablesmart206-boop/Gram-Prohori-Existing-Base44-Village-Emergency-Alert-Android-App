@@ -9,6 +9,7 @@ import {
 interface MemberRegistrationFormProps {
   uid: string;
   email: string | null;
+  emailVerified: boolean;
   defaultName: string;
   lang: Language;
   onToggleLang: () => void;
@@ -19,6 +20,7 @@ interface MemberRegistrationFormProps {
 export const MemberRegistrationForm: React.FC<MemberRegistrationFormProps> = ({
   uid,
   email,
+  emailVerified,
   defaultName,
   lang,
   onToggleLang,
@@ -53,7 +55,7 @@ export const MemberRegistrationForm: React.FC<MemberRegistrationFormProps> = ({
 
     setSubmitting(true);
     try {
-      await registerMember(uid, email, payload);
+      await registerMember(uid, email, emailVerified, payload);
       await onRegistered();
     } catch (err) {
       setErrorText(err instanceof Error ? err.message : t.errorTitle);

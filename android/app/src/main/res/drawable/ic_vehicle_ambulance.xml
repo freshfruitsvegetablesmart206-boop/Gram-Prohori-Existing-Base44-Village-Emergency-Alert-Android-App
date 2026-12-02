@@ -1,0 +1,61 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="54dp"
+    android:viewportWidth="96"
+    android:viewportHeight="54">
+    <!-- Roof Siren -->
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M56,9 L63,9 L63,13 L56,13 Z" />
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M63,9 L70,9 L70,13 L63,13 Z" />
+    <!-- Van Body Shadow Border -->
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M8,13 L69,13 L82,22 L90,26 L90,40 L8,40 Z" />
+    <!-- Van White Body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9,14 L68,14 L80,23 L88,27 L88,39 L9,39 Z" />
+    <!-- Red Emergency Stripe -->
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M9,29 L88,29 L88,33 L9,33 Z" />
+    <!-- Side Windows -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M14,17 L28,17 L28,25 L14,25 Z M32,17 L48,17 L48,25 L32,25 Z" />
+    <!-- Cab Windshield -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M56,17 L71,17 L78,25 L56,25 Z" />
+    <!-- Red Cross on Side -->
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M19,18 L23,18 L23,20 L25,20 L25,22 L23,22 L23,24 L19,24 L19,22 L17,22 L17,20 L19,20 Z" />
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M38,18 L42,18 L42,20 L44,20 L44,22 L42,22 L42,24 L38,24 L38,22 L36,22 L36,20 L38,20 Z" />
+    <!-- Bumper -->
+    <path
+        android:fillColor="#334155"
+        android:pathData="M7,38 L91,38 L91,41 L7,41 Z" />
+    <!-- Headlight -->
+    <path
+        android:fillColor="#FEF08A"
+        android:pathData="M84,33 L89,33 L89,36 L84,36 Z" />
+    <!-- Wheels -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M24,41 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M24,41 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M73,41 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M73,41 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+</vector>

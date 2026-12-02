@@ -6,8 +6,22 @@ interface Translations {
   navEmergency: string;
   navAlerts: string;
   navProfile: string;
+  navAiAssistant: string;
   navAdmin: string;
   signInWithGoogle: string;
+  signInWithEmail: string;
+  createEmailAccount: string;
+  switchToRegister: string;
+  switchToSignIn: string;
+  emailLabel: string;
+  passwordLabel: string;
+  orEmailDivider: string;
+  verifyEmailTitle: string;
+  verifyEmailDesc: string;
+  verifyEmailRefresh: string;
+  verifyEmailResend: string;
+  verifyEmailSent: string;
+  verifyEmailNotYet: string;
   signOut: string;
   authHeroTitle: string;
   authHeroDesc: string;
@@ -48,6 +62,8 @@ interface Translations {
   confirmCancel: string;
   sendingAlert: string;
   alertSentSuccess: string;
+  pendingTitle: string;
+  pendingDesc: string;
   suspendedTitle: string;
   suspendedDesc: string;
   gpsLabel: string;
@@ -76,28 +92,113 @@ interface Translations {
   profileUpdated: string;
   roleSuperAdmin: string;
   roleMember: string;
+  statusMemberPending: string;
   statusMemberActive: string;
   statusMemberSuspended: string;
   adminTitle: string;
   adminSubtitle: string;
   adminMembersCount: string;
+  adminPendingCount: string;
   adminActiveAlertsCount: string;
   adminColMember: string;
   adminColLocation: string;
   adminColPhone: string;
   adminColStatus: string;
   adminColActions: string;
+  adminApprove: string;
+  adminReject: string;
   adminSuspend: string;
   adminActivate: string;
   adminDeleteMember: string;
   adminConfirmDeleteTitle: string;
   adminConfirmDeleteBody: string;
   adminPhoneHidden: string;
+  adminSettingsTitle: string;
+  adminSettingsCommunityName: string;
+  adminSettingsSiren: string;
+  adminSettingsDefaultLang: string;
+  adminSettingsSave: string;
+  adminSettingsSaved: string;
   androidNoticeTitle: string;
   androidNoticeBody: string;
   justNow: string;
   errorTitle: string;
   errorRetry: string;
+  contactsTitle: string;
+  contactsAddressHeading: string;
+  contactsCallNow: string;
+  contactsFireHotlineTitle: string;
+  contactsFireHotlineSub: string;
+  contactsPoliceHotlineTitle: string;
+  contactsPoliceHotlineSub: string;
+  contactsAmbulanceHotlineTitle: string;
+  contactsAmbulanceHotlineSub: string;
+  contactsVerifiedLocalTitle: string;
+  contactsPoliceLocalSub: string;
+  contactsFireLocalSub: string;
+  contactsAmbulanceLocalSub: string;
+  contactsSecondaryAmbulanceTitle: string;
+  adminContactsTitle: string;
+  adminContactsPoliceLabel: string;
+  adminContactsPolicePhone: string;
+  adminContactsFireLabel: string;
+  adminContactsFirePhone: string;
+  adminContactsAmbulanceLabel: string;
+  adminContactsAmbulancePhone: string;
+  adminContactsSecondaryAmbulancePhone: string;
+  adminContactsSave: string;
+  adminContactsSaved: string;
+  adminContactsInvalidPhone: string;
+  aiTitle: string;
+  aiSubtitle: string;
+  aiRoleAdminBadge: string;
+  aiRoleMemberBadge: string;
+  aiInputPlaceholder: string;
+  aiSendBtn: string;
+  aiThinking: string;
+  aiQuickPromptsLabel: string;
+  aiSecurityNotice: string;
+  issueSectionTitle: string;
+  issueCategoryLabel: string;
+  issueSummaryLabel: string;
+  issueSummaryPlaceholder: string;
+  issueDetailsLabel: string;
+  issueDetailsPlaceholder: string;
+  issueSubmitBtn: string;
+  issueSubmittedSuccess: string;
+  issueOwnHistoryTitle: string;
+  issueEmpty: string;
+  issueStatusOpen: string;
+  issueStatusResolved: string;
+  adminIssuesTitle: string;
+  adminIssueNotePlaceholder: string;
+  adminIssueResolveBtn: string;
+  adminIssueReopenBtn: string;
+  adminIssueDeleteBtn: string;
+  contactsLastUpdatedLabel: string;
+  contactsDefaultSyncedNote: string;
+  contactsCatPolice: string;
+  contactsCatFire: string;
+  contactsCatAmbulance: string;
+  contactsCatHospital: string;
+  contactsCatOther: string;
+  adminDynamicContactsTitle: string;
+  adminDynamicContactsSubtitle: string;
+  adminContactSeedDefaultsBtn: string;
+  adminContactCategoryLabel: string;
+  adminContactNameLabel: string;
+  adminContactPhoneLabel: string;
+  adminContactLocationLabel: string;
+  adminContactOrderLabel: string;
+  adminContactAddBtn: string;
+  adminContactSaveEditBtn: string;
+  adminContactCancelEditBtn: string;
+  adminContactEditBtn: string;
+  adminContactDeleteBtn: string;
+  adminContactInvalidPhone: string;
+  adminContactInvalidFields: string;
+  adminContactSaved: string;
+  adminContactDeleted: string;
 }
 
 const bn: Translations = {
@@ -106,8 +207,23 @@ const bn: Translations = {
   navEmergency: 'জরুরি',
   navAlerts: 'সতর্কতা',
   navProfile: 'প্রোফাইল',
+  navAiAssistant: 'গ্রাম প্রহরী এআই সহায়ক',
   navAdmin: 'অ্যাডমিন',
   signInWithGoogle: 'গুগল দিয়ে লগইন করুন',
+  signInWithEmail: 'ইমেইল দিয়ে লগইন করুন',
+  createEmailAccount: 'ইমেইল দিয়ে নতুন অ্যাকাউন্ট খুলুন',
+  switchToRegister: 'নতুন অ্যাকাউন্ট তৈরি করতে চান? নিবন্ধন করুন',
+  switchToSignIn: 'আগেই অ্যাকাউন্ট আছে? লগইন করুন',
+  emailLabel: 'ইমেইল ঠিকানা',
+  passwordLabel: 'পাসওয়ার্ড',
+  orEmailDivider: 'অথবা ইমেইল ও পাসওয়ার্ড দিয়ে',
+  verifyEmailTitle: 'আপনার ইমেইল যাচাই করুন',
+  verifyEmailDesc:
+    'আপনার ইমেইল ঠিকানায় একটি যাচাইকরণ লিংক পাঠানো হয়েছে। লিংকটি নিশ্চিত করে নিচের রিফ্রেশ বোতামে চাপুন।',
+  verifyEmailRefresh: 'যাচাই সম্পন্ন — রিফ্রেশ করুন',
+  verifyEmailResend: 'যাচাইকরণ ইমেইল আবার পাঠান',
+  verifyEmailSent: 'নতুন যাচাইকরণ ইমেইল পাঠানো হয়েছে।',
+  verifyEmailNotYet: 'ইমেইল এখনও যাচাই হয়নি। অনুগ্রহ করে ইনবক্স বা স্প্যাম ফোল্ডার দেখুন।',
   signOut: 'লগআউট',
   authHeroTitle: 'এক ট্যাপেই পুরো গ্রামে জরুরি সতর্কতা পৌঁছে দিন',
   authHeroDesc:
@@ -148,7 +264,10 @@ const bn: Translations = {
   confirmSendNow: 'এখনই সতর্কতা পাঠান',
   confirmCancel: 'বাতিল করুন',
   sendingAlert: 'সতর্কতা পাঠানো হচ্ছে...',
-  alertSentSuccess: 'জরুরি সতর্কতা সকল নিবন্ধিত সদস্যের কাছে পাঠানো হয়েছে।',
+  alertSentSuccess: 'জরুরি সতর্কতা সকল অনুমোদিত সদস্যের কাছে পাঠানো হয়েছে।',
+  pendingTitle: 'সুপার অ্যাডমিনের অনুমোদনের অপেক্ষায়',
+  pendingDesc:
+    'আপনার সদস্য নিবন্ধন সফলভাবে জমা হয়েছে। সুপার অ্যাডমিন অনুমোদন করলে জরুরি সতর্কতা বোতাম ও পুশ নোটিফিকেশন স্বয়ংক্রিয়ভাবে চালু হবে।',
   suspendedTitle: 'আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করা হয়েছে',
   suspendedDesc: 'অ্যাডমিন আপনার অ্যাকাউন্ট স্থগিত করেছেন। পুনরায় সক্রিয় করতে সুপার অ্যাডমিনের সাথে যোগাযোগ করুন।',
   gpsLabel: 'জিপিএস অবস্থান',
@@ -177,29 +296,116 @@ const bn: Translations = {
   profileUpdated: 'প্রোফাইল সফলভাবে হালনাগাদ হয়েছে।',
   roleSuperAdmin: 'সুপার অ্যাডমিন',
   roleMember: 'নিবন্ধিত সদস্য',
-  statusMemberActive: 'সক্রিয়',
+  statusMemberPending: 'অনুমোদন বাকি',
+  statusMemberActive: 'অনুমোদিত',
   statusMemberSuspended: 'স্থগিত',
   adminTitle: 'সুপার অ্যাডমিন ড্যাশবোর্ড',
-  adminSubtitle: 'একক সুপার অ্যাডমিন নিয়ন্ত্রণ প্যানেল — সদস্য ব্যবস্থাপনা ও ফোন নম্বর যাচাই',
+  adminSubtitle: 'একক সুপার অ্যাডমিন নিয়ন্ত্রণ প্যানেল — সদস্য অনুমোদন, ফোন নম্বর যাচাই, সতর্কতা ও অ্যাপ সেটিংস',
   adminMembersCount: 'মোট সদস্য',
+  adminPendingCount: 'অপেক্ষমান অনুমোদন',
   adminActiveAlertsCount: 'চলমান সতর্কতা',
   adminColMember: 'সদস্য',
   adminColLocation: 'গ্রাম ও ওয়ার্ড',
   adminColPhone: 'মোবাইল নম্বর',
   adminColStatus: 'অবস্থা',
   adminColActions: 'পদক্ষেপ',
+  adminApprove: 'অনুমোদন করুন',
+  adminReject: 'প্রত্যাখ্যান',
   adminSuspend: 'স্থগিত করুন',
   adminActivate: 'সক্রিয় করুন',
   adminDeleteMember: 'অ্যাকাউন্ট মুছুন',
   adminConfirmDeleteTitle: 'সদস্য অ্যাকাউন্ট মুছে ফেলবেন?',
   adminConfirmDeleteBody: 'এই সদস্যের প্রোফাইল ও ফোন নম্বর স্থায়ীভাবে মুছে যাবে।',
   adminPhoneHidden: 'অজানা',
-  androidNoticeTitle: 'অ্যান্ড্রয়েড অ্যাপ ও লক-স্ক্রিন পুশ নোট',
+  adminSettingsTitle: 'অ্যাপ সেটিংস (শুধু সুপার অ্যাডমিন)',
+  adminSettingsCommunityName: 'কমিউনিটির নাম',
+  adminSettingsSiren: 'নতুন সতর্কতায় জরুরি সাইরেন অ্যালার্ম চালু রাখুন',
+  adminSettingsDefaultLang: 'ডিফল্ট ভাষা',
+  adminSettingsSave: 'সেটিংস সংরক্ষণ করুন',
+  adminSettingsSaved: 'অ্যাপ সেটিংস সংরক্ষিত হয়েছে।',
+  androidNoticeTitle: 'অ্যান্ড্রয়েড অ্যাপ ও পুশ ডেলিভারি তথ্য',
   androidNoticeBody:
-    'পূর্ণাঙ্গ অ্যান্ড্রয়েড কোটলিন সোর্স কোড (/android/) এবং FCM ক্লাউড ফাংশন (/firebase/functions/) প্রজেক্টে যুক্ত আছে। ওয়েব প্রিভিউয়ে রিয়েল-টাইম ফায়ারবেস ডাটাবেজ ও অডিও অ্যালার্ট সক্রিয় রয়েছে; আসল APK তৈরি ও লক-স্ক্রিন টেস্ট Android Studio ও প্রকৃত অ্যান্ড্রয়েড ডিভাইসে সম্পন্ন করতে হবে।',
+    'পূর্ণাঙ্গ অ্যান্ড্রয়েড কোটলিন সোর্স কোড (/android/) এবং FCM ক্লাউড ফাংশন (/firebase/functions/) প্রজেক্টে যুক্ত আছে। লক-স্ক্রিন পুশ নোটিফিকেশন ও আসল APK চালুর জন্য Android build ও Firebase Cloud Functions deploy সম্পন্ন করতে হবে।',
   justNow: 'এইমাত্র',
   errorTitle: 'একটি সমস্যা হয়েছে',
   errorRetry: 'পুনরায় চেষ্টা করুন',
+  contactsTitle: 'জরুরি যোগাযোগ (সরাসরি কল)',
+  contactsAddressHeading: 'মদন মোহন পুর জরুরি সেবা এলাকা',
+  contactsCallNow: 'এখনই কল করুন',
+  contactsFireHotlineTitle: 'ফায়ার সার্ভিস — ১০২',
+  contactsFireHotlineSub: 'জাতীয় ফায়ার সার্ভিস হটলাইন',
+  contactsPoliceHotlineTitle: 'পুলিশ — ৯৯৯',
+  contactsPoliceHotlineSub: 'জাতীয় জরুরি পুলিশ সেবা',
+  contactsAmbulanceHotlineTitle: 'অ্যাম্বুলেন্স — ৯৯৯',
+  contactsAmbulanceHotlineSub: 'জাতীয় জরুরি অ্যাম্বুলেন্স সেবা',
+  contactsVerifiedLocalTitle: 'যাচাইকৃত স্থানীয় ও নিকটস্থ নম্বর',
+  contactsPoliceLocalSub: 'নবাবগঞ্জ থানা, ঢাকা (সরকারি নম্বর)',
+  contactsFireLocalSub: 'ফায়ার সার্ভিস ও সিভিল ডিফেন্স (সরকারি)',
+  contactsAmbulanceLocalSub: 'নবাবগঞ্জ উপজেলা স্বাস্থ্য কমপ্লেক্স',
+  contactsSecondaryAmbulanceTitle: 'জরুরি স্বাস্থ্য ও অ্যাম্বুলেন্স (বিকল্প)',
+  adminContactsTitle: 'স্থানীয় জরুরি নম্বর হালনাগাদ (শুধু সুপার অ্যাডমিন)',
+  adminContactsPoliceLabel: 'নবাবগঞ্জ থানার নাম/লেবেল',
+  adminContactsPolicePhone: 'নবাবগঞ্জ থানার সরাসরি নম্বর',
+  adminContactsFireLabel: 'নিকটস্থ ফায়ার স্টেশনের নাম/লেবেল',
+  adminContactsFirePhone: 'নিকটস্থ ফায়ার স্টেশনের সরাসরি নম্বর',
+  adminContactsAmbulanceLabel: 'অ্যাম্বুলেন্স সেবাদাতার নাম/লেবেল',
+  adminContactsAmbulancePhone: 'প্রাথমিক অ্যাম্বুলেন্স নম্বর',
+  adminContactsSecondaryAmbulancePhone: 'বিকল্প অ্যাম্বুলেন্স / স্বাস্থ্য কমপ্লেক্স নম্বর',
+  adminContactsSave: 'জরুরি নম্বর সংরক্ষণ করুন',
+  adminContactsSaved: 'স্থানীয় জরুরি নম্বর সংরক্ষিত হয়েছে।',
+  adminContactsInvalidPhone: 'সঠিক ফোন নম্বর লিখুন (শুধু সংখ্যা, + বা - ব্যবহার করুন)।',
+  aiTitle: 'Gram Prohori AI Assistant (এআই সহায়ক)',
+  aiSubtitle: 'অ্যাপ ব্যবহারের নিয়ম, জরুরি সতর্কতা, নোটিফিকেশন সেটিংস ও কারিগরি সমস্যার সমাধান জানুন',
+  aiRoleAdminBadge: 'যাচাইকৃত সুপার অ্যাডমিন মোড',
+  aiRoleMemberBadge: 'সাধারণ সদস্য মোড',
+  aiInputPlaceholder: 'বাংলা বা ইংরেজিতে আপনার প্রশ্ন লিখুন...',
+  aiSendBtn: 'জিজ্ঞাসা করুন',
+  aiThinking: 'উত্তর তৈরি হচ্ছে...',
+  aiQuickPromptsLabel: 'দ্রুত প্রশ্ন বেছে নিন:',
+  aiSecurityNotice:
+    'নিরাপত্তা নীতি: এআই সহায়ক কখনোই অ্যাডমিন অনুমতি ছাড়িয়ে কাজ করে না বা অন্য সদস্যদের গোপন ফোন নম্বর প্রকাশ করে না।',
+  issueSectionTitle: 'কারিগরি সমস্যা রিপোর্ট করুন',
+  issueCategoryLabel: 'সমস্যার ধরন',
+  issueSummaryLabel: 'সংক্ষিপ্ত শিরোনাম',
+  issueSummaryPlaceholder: 'যেমন: লক স্ক্রিনে অ্যালার্ম আসছে না',
+  issueDetailsLabel: 'বিস্তারিত বিবরণ',
+  issueDetailsPlaceholder: 'কখন ও কোন ফোনে সমস্যা হচ্ছে তা লিখুন...',
+  issueSubmitBtn: 'রিপোর্ট পাঠান',
+  issueSubmittedSuccess: 'আপনার কারিগরি সমস্যা রিপোর্ট সফলভাবে জমা হয়েছে।',
+  issueOwnHistoryTitle: 'আপনার পাঠানো রিপোর্টসমূহ',
+  issueEmpty: 'এখনো কোনো কারিগরি সমস্যা রিপোর্ট করা হয়নি।',
+  issueStatusOpen: 'পর্যালোচনাধীন',
+  issueStatusResolved: 'সমাধান হয়েছে',
+  adminIssuesTitle: 'সদস্যদের কারিগরি সমস্যা রিপোর্ট (সুপার অ্যাডমিন)',
+  adminIssueNotePlaceholder: 'সমাধানের মন্তব্য লিখুন (ঐচ্ছিক)',
+  adminIssueResolveBtn: 'সমাধান চিহ্নিত করুন',
+  adminIssueReopenBtn: 'পুনরায় খুলুন',
+  adminIssueDeleteBtn: 'মুছুন',
+  contactsLastUpdatedLabel: 'সর্বশেষ হালনাগাদ',
+  contactsDefaultSyncedNote: 'যাচাইকৃত সরকারি প্রাথমিক নম্বর প্রদর্শিত হচ্ছে',
+  contactsCatPolice: 'থানা / পুলিশ',
+  contactsCatFire: 'ফায়ার সার্ভিস',
+  contactsCatAmbulance: 'অ্যাম্বুলেন্স',
+  contactsCatHospital: 'হাসপাতাল',
+  contactsCatOther: 'অন্যান্য জরুরি',
+  adminDynamicContactsTitle: 'ডায়নামিক জরুরি যোগাযোগ পরিচালনা (শুধু সুপার অ্যাডমিন)',
+  adminDynamicContactsSubtitle:
+    'এখান থেকে থানা, ফায়ার সার্ভিস, অ্যাম্বুলেন্স, হাসপাতাল ও অন্যান্য জরুরি নম্বর যোগ, পরিবর্তন বা মুছে ফেললে সকল সদস্যের ফোনে অ্যাপ আপডেট ছাড়াই স্বয়ংক্রিয়ভাবে তা আপডেট হয়ে যাবে।',
+  adminContactSeedDefaultsBtn: 'নবাবগঞ্জের প্রাথমিক নম্বর লোড করুন',
+  adminContactCategoryLabel: 'সেবার ধরন',
+  adminContactNameLabel: 'প্রতিষ্ঠান বা ব্যক্তির নাম',
+  adminContactPhoneLabel: 'ফোন নম্বর',
+  adminContactLocationLabel: 'অবস্থান / এলাকা',
+  adminContactOrderLabel: 'ক্রম (Order)',
+  adminContactAddBtn: 'নতুন যোগাযোগ যোগ করুন',
+  adminContactSaveEditBtn: 'পরিবর্তন সংরক্ষণ করুন',
+  adminContactCancelEditBtn: 'বাতিল করুন',
+  adminContactEditBtn: 'সম্পাদনা',
+  adminContactDeleteBtn: 'মুছুন',
+  adminContactInvalidPhone: 'সঠিক ফোন নম্বর দিন (যেমন: 017XXXXXXXX, 02223355555, বা 999)।',
+  adminContactInvalidFields: 'নাম এবং অবস্থান কমপক্ষে ২ অক্ষরের হতে হবে।',
+  adminContactSaved: 'জরুরি যোগাযোগ সংরক্ষিত হয়েছে এবং সকল সদস্যের কাছে লাইভ আপডেট হয়েছে।',
+  adminContactDeleted: 'জরুরি যোগাযোগ মুছে ফেলা হয়েছে।',
 };
 
 const en: Translations = {
@@ -208,12 +414,27 @@ const en: Translations = {
   navEmergency: 'Emergency',
   navAlerts: 'Alerts',
   navProfile: 'Profile',
+  navAiAssistant: 'Gram Prohori AI Assistant',
   navAdmin: 'Admin',
   signInWithGoogle: 'Sign in with Google',
+  signInWithEmail: 'Sign in with Email',
+  createEmailAccount: 'Create Account with Email',
+  switchToRegister: 'New member? Create an email account',
+  switchToSignIn: 'Already have an account? Sign in',
+  emailLabel: 'Email Address',
+  passwordLabel: 'Password',
+  orEmailDivider: 'Or continue with Email & Password',
+  verifyEmailTitle: 'Verify Your Email Address',
+  verifyEmailDesc:
+    'A verification link was sent to your email address. Click the link, then press Refresh below.',
+  verifyEmailRefresh: 'I Have Verified — Refresh',
+  verifyEmailResend: 'Resend Verification Email',
+  verifyEmailSent: 'Verification email sent. Please check your inbox.',
+  verifyEmailNotYet: 'Email is not verified yet. Please check your inbox or spam folder.',
   signOut: 'Sign Out',
   authHeroTitle: 'Alert the entire village in one tap',
   authHeroDesc:
-    'Broadcast Theft/Robbery, Fire, or Medical emergencies with live location to all registered community members — with zero text typing.',
+    'Broadcast Theft/Robbery, Fire, or Medical emergencies with live location to all approved community members — with zero text typing.',
   authPrivacyNote: 'Member phone numbers stay strictly hidden from ordinary members.',
   authZeroTextNote: 'No text-writing required during emergencies — three oversized one-tap buttons only.',
   registerTitle: 'Complete Member Registration',
@@ -250,7 +471,10 @@ const en: Translations = {
   confirmSendNow: 'Broadcast Alert Now',
   confirmCancel: 'Cancel',
   sendingAlert: 'Broadcasting...',
-  alertSentSuccess: 'Emergency alert broadcast to all registered community members.',
+  alertSentSuccess: 'Emergency alert broadcast to all approved community members.',
+  pendingTitle: 'Awaiting Super Admin Approval',
+  pendingDesc:
+    'Your member registration has been submitted. Once the Super Admin approves your account, emergency reporting and community alerts will unlock automatically.',
   suspendedTitle: 'Account Suspended',
   suspendedDesc: 'Your membership has been suspended by the Super Admin. Contact the Super Admin to restore access.',
   gpsLabel: 'GPS Status',
@@ -279,29 +503,116 @@ const en: Translations = {
   profileUpdated: 'Profile updated successfully.',
   roleSuperAdmin: 'Super Admin',
   roleMember: 'Registered Member',
-  statusMemberActive: 'Active',
+  statusMemberPending: 'Pending Approval',
+  statusMemberActive: 'Approved',
   statusMemberSuspended: 'Suspended',
   adminTitle: 'Super Admin Dashboard',
-  adminSubtitle: 'Single Super Admin control panel — manage members, view private phone numbers, and moderate alerts',
+  adminSubtitle: 'Single Super Admin control panel — approve registrations, view private phone numbers, moderate alerts, and configure app settings',
   adminMembersCount: 'Total Members',
+  adminPendingCount: 'Pending Approvals',
   adminActiveAlertsCount: 'Active Alerts',
   adminColMember: 'Member',
   adminColLocation: 'Village & Ward',
   adminColPhone: 'Private Phone',
   adminColStatus: 'Status',
   adminColActions: 'Actions',
+  adminApprove: 'Approve',
+  adminReject: 'Reject',
   adminSuspend: 'Suspend',
   adminActivate: 'Activate',
   adminDeleteMember: 'Delete Account',
   adminConfirmDeleteTitle: 'Delete Member Account?',
   adminConfirmDeleteBody: 'This permanently deletes the member profile and private phone record.',
   adminPhoneHidden: 'Unavailable',
+  adminSettingsTitle: 'App Settings (Super Admin Only)',
+  adminSettingsCommunityName: 'Community Name',
+  adminSettingsSiren: 'Enable emergency alarm sound for active alerts',
+  adminSettingsDefaultLang: 'Default Language',
+  adminSettingsSave: 'Save Settings',
+  adminSettingsSaved: 'App settings saved.',
   androidNoticeTitle: 'Android APK & Push Delivery Status',
   androidNoticeBody:
-    'Complete native Android Kotlin source (/android/) and FCM Cloud Functions (/firebase/functions/) are included. This web companion uses live Firebase Auth & Firestore; APK compilation and real-device lock-screen FCM testing must be completed via Android Studio on physical Android devices.',
+    'Complete native Android Kotlin source (/android/) and FCM Cloud Functions (/firebase/functions/) are included. This web companion uses live Firebase Auth & Firestore; APK compilation and real-device lock-screen FCM testing require Android SDK build + Cloud Functions deployment.',
   justNow: 'Just now',
   errorTitle: 'Something went wrong',
   errorRetry: 'Try Again',
+  contactsTitle: 'Emergency Contacts (Direct Call)',
+  contactsAddressHeading: 'Madan Mohan Pur Service Area',
+  contactsCallNow: 'CALL NOW',
+  contactsFireHotlineTitle: 'Fire Service – 102',
+  contactsFireHotlineSub: 'National Fire Service Hotline',
+  contactsPoliceHotlineTitle: 'Police – 999',
+  contactsPoliceHotlineSub: 'National Emergency Police Service',
+  contactsAmbulanceHotlineTitle: 'Ambulance – 999',
+  contactsAmbulanceHotlineSub: 'National Emergency Ambulance Service',
+  contactsVerifiedLocalTitle: 'Verified Local & Nearest Station Contacts',
+  contactsPoliceLocalSub: 'Nawabganj Police Station, Dhaka (Official)',
+  contactsFireLocalSub: 'Fire Service & Civil Defence (Official)',
+  contactsAmbulanceLocalSub: 'Nawabganj Upazila Health Complex',
+  contactsSecondaryAmbulanceTitle: 'Emergency Health & Ambulance (Secondary)',
+  adminContactsTitle: 'Update Local Emergency Contacts (Super Admin Only)',
+  adminContactsPoliceLabel: 'Police Station Label',
+  adminContactsPolicePhone: 'Nawabganj Police Station Direct Phone',
+  adminContactsFireLabel: 'Nearest Fire Station Label',
+  adminContactsFirePhone: 'Nearest Fire Station Direct Phone',
+  adminContactsAmbulanceLabel: 'Ambulance Provider Label',
+  adminContactsAmbulancePhone: 'Primary Ambulance Phone',
+  adminContactsSecondaryAmbulancePhone: 'Secondary Ambulance Phone',
+  adminContactsSave: 'Save Emergency Contacts',
+  adminContactsSaved: 'Local emergency contacts saved.',
+  adminContactsInvalidPhone: 'Enter valid phone numbers (digits, +, or - only, max 20 chars).',
+  aiTitle: 'Gram Prohori AI Assistant',
+  aiSubtitle: 'Get bilingual guidance on emergency alerts, app settings, and troubleshooting errors',
+  aiRoleAdminBadge: 'Verified Super Admin Mode',
+  aiRoleMemberBadge: 'Member Support Mode',
+  aiInputPlaceholder: 'Ask a question in Bengali or English...',
+  aiSendBtn: 'Ask Assistant',
+  aiThinking: 'Analyzing...',
+  aiQuickPromptsLabel: 'Quick troubleshooting prompts:',
+  aiSecurityNotice:
+    'Security Guardrail: The AI Assistant never bypasses Admin authorization and never accesses or reveals private member phone numbers.',
+  issueSectionTitle: 'Report a Technical Issue',
+  issueCategoryLabel: 'Issue Category',
+  issueSummaryLabel: 'Short Summary',
+  issueSummaryPlaceholder: 'e.g. Lock-screen alarm delayed on Xiaomi phone',
+  issueDetailsLabel: 'Details',
+  issueDetailsPlaceholder: 'Describe what happened and any error shown...',
+  issueSubmitBtn: 'Submit Issue Report',
+  issueSubmittedSuccess: 'Technical issue report submitted to the Super Admin.',
+  issueOwnHistoryTitle: 'Your Submitted Issue Reports',
+  issueEmpty: 'No technical issue reports submitted yet.',
+  issueStatusOpen: 'Open',
+  issueStatusResolved: 'Resolved',
+  adminIssuesTitle: 'Technical Issue Reports (Super Admin Only)',
+  adminIssueNotePlaceholder: 'Resolution note (optional)',
+  adminIssueResolveBtn: 'Mark Resolved',
+  adminIssueReopenBtn: 'Reopen',
+  adminIssueDeleteBtn: 'Delete',
+  contactsLastUpdatedLabel: 'Last updated',
+  contactsDefaultSyncedNote: 'Showing verified baseline directory',
+  contactsCatPolice: 'Police Station',
+  contactsCatFire: 'Fire Service',
+  contactsCatAmbulance: 'Ambulance',
+  contactsCatHospital: 'Hospital',
+  contactsCatOther: 'Other Emergency',
+  adminDynamicContactsTitle: 'Dynamic Emergency Contacts Manager (Super Admin Only)',
+  adminDynamicContactsSubtitle:
+    'Add, edit, or delete Police Station, Fire Service, Ambulance, Hospital, and Other contacts. Every change syncs automatically to all members without reinstalling the APK.',
+  adminContactSeedDefaultsBtn: 'Load Verified Nawabganj Defaults',
+  adminContactCategoryLabel: 'Service Category',
+  adminContactNameLabel: 'Contact Name',
+  adminContactPhoneLabel: 'Phone Number',
+  adminContactLocationLabel: 'Location / Area',
+  adminContactOrderLabel: 'Display Order',
+  adminContactAddBtn: 'Add Emergency Contact',
+  adminContactSaveEditBtn: 'Save Contact Changes',
+  adminContactCancelEditBtn: 'Cancel Edit',
+  adminContactEditBtn: 'Edit',
+  adminContactDeleteBtn: 'Delete',
+  adminContactInvalidPhone: 'Enter a valid emergency phone number (digits, spaces, +, or -; 3-20 characters).',
+  adminContactInvalidFields: 'Contact name and location must be at least 2 characters.',
+  adminContactSaved: 'Emergency contact saved and synced live to all community members.',
+  adminContactDeleted: 'Emergency contact removed.',
 };
 
 export const translations: Record<Language, Translations> = { bn, en };

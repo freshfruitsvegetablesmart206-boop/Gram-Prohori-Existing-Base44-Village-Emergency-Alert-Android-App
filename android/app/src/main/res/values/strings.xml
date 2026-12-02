@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Gram Prohori</string>
+    <string name="app_name">Gram Prohori (গ্রাম প্রহরী)</string>
     <string name="emergency_channel_name">Village Emergency Alerts</string>
     <string name="emergency_channel_desc">High-priority alarm notifications for Theft/Robbery, Fire, and Medical emergencies</string>
     <string name="btn_theft">Theft / Robbery</string>

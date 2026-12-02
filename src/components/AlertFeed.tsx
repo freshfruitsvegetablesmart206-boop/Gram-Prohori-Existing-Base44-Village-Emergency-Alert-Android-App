@@ -17,6 +17,7 @@ import { deleteEmergencyAlert, resolveEmergencyAlert } from '../services/gramPro
 interface AlertFeedProps {
   alerts: EmergencyAlert[];
   profile: MemberPublicProfile;
+  isSuperAdmin: boolean;
   lang: Language;
   sirenMuted: boolean;
   onToggleMuteSiren: () => void;
@@ -49,6 +50,7 @@ function getTypeIcon(type: EmergencyType) {
 export const AlertFeed: React.FC<AlertFeedProps> = ({
   alerts,
   profile,
+  isSuperAdmin,
   lang,
   sirenMuted,
   onToggleMuteSiren,
@@ -57,7 +59,6 @@ export const AlertFeed: React.FC<AlertFeedProps> = ({
   const [filter, setFilter] = useState<FilterMode>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const isSuperAdmin = profile.role === 'super_admin';
   const activeCount = alerts.filter((a) => a.status === 'active').length;
 
   const visibleAlerts = alerts.filter((item) => {

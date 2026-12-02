@@ -1,0 +1,50 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="54dp"
+    android:viewportWidth="96"
+    android:viewportHeight="54">
+    <!-- Siren Lightbar -->
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M37,10 L48,10 L48,14 L37,14 Z" />
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M48,10 L59,10 L59,14 L48,14 Z" />
+    <!-- Car Roof & Upper Navy Body -->
+    <path
+        android:fillColor="#1E3A8A"
+        android:pathData="M26,14 L67,14 L76,24 L89,27 L91,39 L7,39 L9,25 L20,23 Z" />
+    <!-- White Police Doors -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M33,24 L65,24 L65,37 L33,37 Z" />
+    <!-- Windows -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M29,17 L46,17 L46,23 L23,23 Z M49,17 L64,17 L71,23 L49,23 Z" />
+    <!-- Police Door Badge Accent -->
+    <path
+        android:fillColor="#1D4ED8"
+        android:pathData="M45,28 L53,28 L53,33 L45,33 Z" />
+    <!-- Headlights -->
+    <path
+        android:fillColor="#FEF08A"
+        android:pathData="M85,29 L91,29 L91,34 L85,34 Z" />
+    <!-- Bumper -->
+    <path
+        android:fillColor="#334155"
+        android:pathData="M6,37 L92,37 L92,41 L6,41 Z" />
+    <!-- Wheels -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M25,41 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M25,41 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M73,41 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M73,41 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+</vector>

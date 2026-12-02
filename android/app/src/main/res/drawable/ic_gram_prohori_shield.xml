@@ -1,0 +1,56 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="104dp"
+    android:viewportWidth="96"
+    android:viewportHeight="104">
+    <!-- Outer gold shield border -->
+    <path
+        android:fillColor="#EAB308"
+        android:pathData="M48,4 L86,16 L86,48 C86,73 69,90 48,99 C27,90 10,73 10,48 L10,16 Z" />
+    <!-- Inner dark green thin rim -->
+    <path
+        android:fillColor="#166534"
+        android:pathData="M48,8 L82,19 L82,48 C82,70 67,86 48,94 C29,86 14,70 14,48 L14,19 Z" />
+    <!-- White shield background -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,11 L79,21 L79,48 C79,68 65,83 48,91 C31,83 17,68 17,48 L17,21 Z" />
+    <!-- House roof inside shield -->
+    <path
+        android:fillColor="#15803D"
+        android:pathData="M24,42 L48,23 L72,42 L68,42 L68,61 L28,61 L28,42 Z" />
+    <!-- House inner bright cut -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,42 L48,29 L64,42 L64,59 L32,59 Z" />
+    <!-- Family / Guard silhouettes -->
+    <path
+        android:fillColor="#166534"
+        android:pathData="M38,44 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path
+        android:fillColor="#166534"
+        android:pathData="M33,59 C33,52 35,49 38,49 C41,49 43,52 43,59 Z" />
+    <path
+        android:fillColor="#15803D"
+        android:pathData="M48,46 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path
+        android:fillColor="#15803D"
+        android:pathData="M44,59 C44,53 45.5,51 48,51 C50.5,51 52,53 52,59 Z" />
+    <path
+        android:fillColor="#166534"
+        android:pathData="M58,44 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path
+        android:fillColor="#166534"
+        android:pathData="M53,59 C53,52 55,49 58,49 C61,49 63,52 63,59 Z" />
+    <!-- Green bottom banner inside shield -->
+    <path
+        android:fillColor="#15803D"
+        android:pathData="M22,60 L74,60 C72,72 61,83 48,89 C35,83 24,72 22,60 Z" />
+    <!-- Decorative green leaves on bottom-left -->
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M6,56 C13,56 20,62 22,70 C14,70 8,64 6,56 Z" />
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M11,72 C17,67 24,69 27,76 C21,80 14,78 11,72 Z" />
+</vector>

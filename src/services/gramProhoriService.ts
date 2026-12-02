@@ -14,13 +14,25 @@ import {
   writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { auth, db, handleFirestoreError, OperationType } from '../firebase';
 import {
+  AiAssistantResponse,
+  AppSettings,
   BD_PHONE_REGEX,
   COMMUNITY_ID,
+  DEFAULT_DYNAMIC_EMERGENCY_CONTACTS,
+  DEFAULT_EMERGENCY_CONTACTS,
+  DYNAMIC_EMERGENCY_PHONE_REGEX,
+  EMERGENCY_PHONE_REGEX,
   EmergencyAlert,
+  EmergencyContactCategory,
+  EmergencyContactItem,
+  EmergencyContactsConfig,
   EmergencyType,
   GpsReading,
+  IssueCategory,
+  IssueReport,
+  IssueStatus,
   Language,
   MemberPrivateContact,
   MemberPublicProfile,
@@ -81,6 +93,22 @@ export async function getMemberProfile(uid: string): Promise<MemberPublicProfile
   }
 }
 
+export function subscribeOwnProfile(
+  uid: string,
+  onProfile: (profile: MemberPublicProfile | null) => void
+): Unsubscribe {
+  const path = `members/${uid}`;
+  return onSnapshot(
+    doc(db, 'members', uid),
+    (snap) => {
+      onProfile(snap.exists() ? (snap.data() as MemberPublicProfile) : null);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.GET, path);
+    }
+  );
+}
+
 export async function getPrivateContact(uid: string): Promise<MemberPrivateContact | null> {
   const path = `members/${uid}/private/contact`;
   try {
@@ -95,6 +123,7 @@ export async function getPrivateContact(uid: string): Promise<MemberPrivateConta
 export async function registerMember(
   uid: string,
   email: string | null | undefined,
+  emailVerified: boolean,
   input: RegistrationPayload
 ): Promise<void> {
   const validation = validateRegistrationInput(input);
@@ -103,7 +132,9 @@ export async function registerMember(
   }
 
   const isSuperAdminAccount =
-    Boolean(email) && email!.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+    emailVerified &&
+    Boolean(email) &&
+    email!.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
 
   const batch = writeBatch(db);
   const memberRef = doc(db, 'members', uid);
@@ -115,7 +146,7 @@ export async function registerMember(
     village: clampString(input.village, SCHEMA_LIMITS.villageMax),
     ward: clampString(input.ward, SCHEMA_LIMITS.wardMax),
     role: isSuperAdminAccount ? 'super_admin' : 'member',
-    status: 'active',
+    status: isSuperAdminAccount ? 'active' : 'pending',
     preferredLang: input.preferredLang,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -264,6 +295,269 @@ export async function deleteEmergencyAlert(alertId: string): Promise<void> {
   }
 }
 
+export async function getAppSettings(): Promise<AppSettings> {
+  const path = 'config/appSettings';
+  try {
+    const snap = await getDoc(doc(db, 'config', 'appSettings'));
+    if (!snap.exists()) {
+      return {
+        id: 'appSettings',
+        communityName: 'গ্রাম প্রহরী (Gram Prohori)',
+        sirenEnabled: true,
+        defaultLang: 'bn',
+      };
+    }
+    return snap.data() as AppSettings;
+  } catch {
+    return {
+      id: 'appSettings',
+      communityName: 'গ্রাম প্রহরী (Gram Prohori)',
+      sirenEnabled: true,
+      defaultLang: 'bn',
+    };
+  }
+}
+
+export async function saveAppSettingsByAdmin(settings: AppSettings): Promise<void> {
+  const path = 'config/appSettings';
+  const cleanName = clampString(settings.communityName, 100);
+  if (cleanName.length < 2) {
+    throw new Error('Community name must be at least 2 characters');
+  }
+  try {
+    await setDoc(doc(db, 'config', 'appSettings'), {
+      id: 'appSettings',
+      communityName: cleanName,
+      sirenEnabled: Boolean(settings.sirenEnabled),
+      defaultLang: settings.defaultLang === 'en' ? 'en' : 'bn',
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function getEmergencyContacts(): Promise<EmergencyContactsConfig> {
+  try {
+    const snap = await getDoc(doc(db, 'config', 'emergencyContacts'));
+    if (!snap.exists()) {
+      return DEFAULT_EMERGENCY_CONTACTS;
+    }
+    return {
+      ...DEFAULT_EMERGENCY_CONTACTS,
+      ...(snap.data() as Partial<EmergencyContactsConfig>),
+      id: 'emergencyContacts',
+    };
+  } catch {
+    return DEFAULT_EMERGENCY_CONTACTS;
+  }
+}
+
+export function subscribeEmergencyContacts(
+  onContacts: (contacts: EmergencyContactsConfig) => void
+): Unsubscribe {
+  return onSnapshot(
+    doc(db, 'config', 'emergencyContacts'),
+    (snap) => {
+      if (!snap.exists()) {
+        onContacts(DEFAULT_EMERGENCY_CONTACTS);
+        return;
+      }
+      onContacts({
+        ...DEFAULT_EMERGENCY_CONTACTS,
+        ...(snap.data() as Partial<EmergencyContactsConfig>),
+        id: 'emergencyContacts',
+      });
+    },
+    () => {
+      onContacts(DEFAULT_EMERGENCY_CONTACTS);
+    }
+  );
+}
+
+export async function saveEmergencyContactsByAdmin(
+  contacts: EmergencyContactsConfig
+): Promise<void> {
+  const path = 'config/emergencyContacts';
+  const phones = [
+    contacts.policeStationPhone.trim(),
+    contacts.fireStationPhone.trim(),
+    contacts.ambulancePhone.trim(),
+    contacts.secondaryAmbulancePhone.trim(),
+  ];
+  if (phones.some((p) => !EMERGENCY_PHONE_REGEX.test(p))) {
+    throw new Error('adminContactsInvalidPhone');
+  }
+
+  try {
+    await setDoc(doc(db, 'config', 'emergencyContacts'), {
+      id: 'emergencyContacts',
+      villageAddressBn: clampString(
+        contacts.villageAddressBn || DEFAULT_EMERGENCY_CONTACTS.villageAddressBn,
+        160
+      ),
+      villageAddressEn: clampString(
+        contacts.villageAddressEn || DEFAULT_EMERGENCY_CONTACTS.villageAddressEn,
+        160
+      ),
+      policeStationLabel: clampString(
+        contacts.policeStationLabel || DEFAULT_EMERGENCY_CONTACTS.policeStationLabel,
+        100
+      ),
+      policeStationPhone: clampString(contacts.policeStationPhone, 20),
+      fireStationLabel: clampString(
+        contacts.fireStationLabel || DEFAULT_EMERGENCY_CONTACTS.fireStationLabel,
+        100
+      ),
+      fireStationPhone: clampString(contacts.fireStationPhone, 20),
+      ambulanceLabel: clampString(
+        contacts.ambulanceLabel || DEFAULT_EMERGENCY_CONTACTS.ambulanceLabel,
+        100
+      ),
+      ambulancePhone: clampString(contacts.ambulancePhone, 20),
+      secondaryAmbulancePhone: clampString(contacts.secondaryAmbulancePhone, 20),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export function validateDynamicEmergencyPhone(phone: string): boolean {
+  const clean = phone.trim();
+  return clean.length >= 3 && clean.length <= 20 && DYNAMIC_EMERGENCY_PHONE_REGEX.test(clean);
+}
+
+export function extractTimestampMillis(ts: unknown): number {
+  return getTimestampMillis(ts);
+}
+
+export function subscribeEmergencyContactsList(
+  onList: (items: EmergencyContactItem[], hasRemoteDocs: boolean) => void
+): Unsubscribe {
+  const q = query(collection(db, 'emergencyContacts'), limit(100));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items = snapshot.docs.map((d) => d.data() as EmergencyContactItem);
+      items.sort((a, b) => {
+        const orderDiff = (a.displayOrder ?? 100) - (b.displayOrder ?? 100);
+        if (orderDiff !== 0) return orderDiff;
+        return getTimestampMillis(b.updatedAt) - getTimestampMillis(a.updatedAt);
+      });
+      onList(items, !snapshot.empty);
+    },
+    () => {
+      onList([], false);
+    }
+  );
+}
+
+export async function createEmergencyContactByAdmin(input: {
+  id?: string;
+  name: string;
+  phone: string;
+  category: EmergencyContactCategory;
+  location: string;
+  displayOrder?: number;
+}): Promise<string> {
+  const name = clampString(input.name, 100);
+  const phone = clampString(input.phone, 20);
+  const location = clampString(input.location, 120);
+  if (name.length < 2 || location.length < 2) {
+    throw new Error('adminContactInvalidFields');
+  }
+  if (!validateDynamicEmergencyPhone(phone)) {
+    throw new Error('adminContactInvalidPhone');
+  }
+  const order = Math.max(0, Math.min(1000, Math.round(Number(input.displayOrder ?? 10))));
+  const contactId =
+    input.id && /^[a-zA-Z0-9_-]{4,128}$/.test(input.id)
+      ? input.id
+      : `ec_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const path = `emergencyContacts/${contactId}`;
+  try {
+    await setDoc(doc(db, 'emergencyContacts', contactId), {
+      id: contactId,
+      name,
+      phone,
+      category: input.category,
+      location,
+      displayOrder: order,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return contactId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateEmergencyContactByAdmin(
+  contactId: string,
+  input: {
+    name: string;
+    phone: string;
+    category: EmergencyContactCategory;
+    location: string;
+    displayOrder: number;
+  }
+): Promise<void> {
+  const name = clampString(input.name, 100);
+  const phone = clampString(input.phone, 20);
+  const location = clampString(input.location, 120);
+  if (name.length < 2 || location.length < 2) {
+    throw new Error('adminContactInvalidFields');
+  }
+  if (!validateDynamicEmergencyPhone(phone)) {
+    throw new Error('adminContactInvalidPhone');
+  }
+  const order = Math.max(0, Math.min(1000, Math.round(Number(input.displayOrder ?? 10))));
+  const path = `emergencyContacts/${contactId}`;
+  try {
+    await updateDoc(doc(db, 'emergencyContacts', contactId), {
+      name,
+      phone,
+      category: input.category,
+      location,
+      displayOrder: order,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteEmergencyContactByAdmin(contactId: string): Promise<void> {
+  const path = `emergencyContacts/${contactId}`;
+  try {
+    await deleteDoc(doc(db, 'emergencyContacts', contactId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function seedDefaultEmergencyContactsByAdmin(): Promise<void> {
+  const batch = writeBatch(db);
+  for (const item of DEFAULT_DYNAMIC_EMERGENCY_CONTACTS) {
+    batch.set(doc(db, 'emergencyContacts', item.id), {
+      id: item.id,
+      name: item.name,
+      phone: item.phone,
+      category: item.category,
+      location: item.location,
+      displayOrder: item.displayOrder,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'emergencyContacts');
+  }
+}
+
 export async function fetchAllMembersForSuperAdmin(): Promise<MemberWithAdminPii[]> {
   const path = 'members';
   try {
@@ -301,7 +595,7 @@ export async function updateMemberStatusByAdmin(
       status,
       updatedAt: serverTimestamp(),
     });
-    if (status === 'suspended') {
+    if (status !== 'active') {
       const tokenSnap = await getDocs(collection(db, 'members', uid, 'fcmTokens'));
       await Promise.all(tokenSnap.docs.map((t) => deleteDoc(t.ref)));
     }
@@ -321,4 +615,137 @@ export async function deleteMemberByAdmin(uid: string): Promise<void> {
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+}
+
+export async function createIssueReport(params: {
+  uid: string;
+  reporterName: string;
+  category: IssueCategory;
+  summary: string;
+  details: string;
+  diagnostics: string;
+}): Promise<string> {
+  const summary = clampString(params.summary, 120);
+  const details = clampString(params.details, 1000);
+  if (summary.length < 5) {
+    throw new Error('Summary must be at least 5 characters.');
+  }
+  if (details.length < 5) {
+    throw new Error('Details must be at least 5 characters.');
+  }
+
+  const reportId = `issue_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const path = `issueReports/${reportId}`;
+  try {
+    await setDoc(doc(db, 'issueReports', reportId), {
+      id: reportId,
+      reporterUid: params.uid,
+      reporterName: clampString(params.reporterName || 'Member', 80),
+      category: params.category,
+      platform: 'web',
+      summary,
+      details,
+      diagnostics: clampString(params.diagnostics, 500),
+      status: 'open',
+      adminNote: '',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return reportId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export function subscribeOwnIssueReports(
+  uid: string,
+  onReports: (reports: IssueReport[]) => void
+): Unsubscribe {
+  const path = 'issueReports';
+  const q = query(
+    collection(db, 'issueReports'),
+    where('reporterUid', '==', uid),
+    limit(50)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const items = snap.docs.map((d) => d.data() as IssueReport);
+      items.sort((a, b) => getTimestampMillis(b.createdAt) - getTimestampMillis(a.createdAt));
+      onReports(items);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  );
+}
+
+export async function fetchAllIssueReportsForAdmin(): Promise<IssueReport[]> {
+  const path = 'issueReports';
+  try {
+    const snap = await getDocs(query(collection(db, 'issueReports'), limit(100)));
+    const items = snap.docs.map((d) => d.data() as IssueReport);
+    items.sort((a, b) => getTimestampMillis(b.createdAt) - getTimestampMillis(a.createdAt));
+    return items;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function updateIssueReportByAdmin(
+  reportId: string,
+  status: IssueStatus,
+  adminNote: string
+): Promise<void> {
+  const path = `issueReports/${reportId}`;
+  try {
+    await updateDoc(doc(db, 'issueReports', reportId), {
+      status,
+      adminNote: clampString(adminNote, 400),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteIssueReportByAdmin(reportId: string): Promise<void> {
+  const path = `issueReports/${reportId}`;
+  try {
+    await deleteDoc(doc(db, 'issueReports', reportId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function askGramProhoriAiAssistant(params: {
+  question: string;
+  lang: Language;
+  diagnostics: string;
+}): Promise<AiAssistantResponse> {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('Authentication required.');
+  }
+  const idToken = await currentUser.getIdToken();
+  const res = await fetch('/api/ai/assistant', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify({
+      question: params.question.trim().slice(0, 800),
+      lang: params.lang,
+      diagnostics: params.diagnostics.trim().slice(0, 400),
+    }),
+  });
+
+  const data = (await res.json().catch(() => ({}))) as Partial<AiAssistantResponse> & {
+    error?: string;
+  };
+  if (!res.ok || !data.answer) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data as AiAssistantResponse;
 }

@@ -1,0 +1,26 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <!-- White circle container -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,2 A34,34 0 1,1 35.99,2 Z" />
+    <!-- Handle -->
+    <path
+        android:fillColor="#0284C7"
+        android:pathData="M28,22 C28,18 31,16 36,16 C41,16 44,18 44,22 L41,22 C41,20 39,19 36,19 C33,19 31,20 31,22 Z" />
+    <!-- Medical kit body outer -->
+    <path
+        android:fillColor="#0369A1"
+        android:pathData="M18,24 L54,24 C56.5,24 58,25.5 58,28 L58,50 C58,52.5 56.5,54 54,54 L18,54 C15.5,54 14,52.5 14,50 L14,28 C14,25.5 15.5,24 18,24 Z" />
+    <!-- Kit body white interior -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M18,26.5 L54,26.5 C55,26.5 55.5,27 55.5,28 L55.5,50 C55.5,51 55,51.5 54,51.5 L18,51.5 C17,51.5 16.5,51 16.5,50 L16.5,28 C16.5,27 17,26.5 18,26.5 Z" />
+    <!-- Red medical cross -->
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M33,31 L39,31 L39,36 L44,36 L44,42 L39,42 L39,47 L33,47 L33,42 L28,42 L28,36 L33,36 Z" />
+</vector>

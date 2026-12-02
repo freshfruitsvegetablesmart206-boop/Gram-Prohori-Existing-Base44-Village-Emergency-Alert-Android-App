@@ -16,6 +16,13 @@
 
 ---
 
+## 1b. Enable Authentication Providers & Super Admin Account in Firebase Console
+1. In [Firebase Console](https://console.firebase.google.com/) for **`gen-lang-client-0432524673`**, open **Authentication → Sign-in method**.
+2. Keep **Google** enabled and enable **Email/Password** (so the Super Admin and members can also sign in with email and password configured directly in Firebase Auth — never stored in code).
+3. Under **Authentication → Users**, ensure the Super Admin account **`freshfruitsvegetablesmart206@gmail.com`** exists with a verified email (either via Google Sign-In or email verification).
+
+---
+
 ## 2. Create a Permanent Release Keystore & Add GitHub Signing Secrets
 1. Generate a permanent release keystore once on your computer (keep a secure backup of this `.keystore` file and passwords):
    ```bash
@@ -34,16 +41,23 @@
 
 ---
 
-## 3. Build the Release APK in GitHub Actions (Free Cloud Runner)
+## 3. Build the Signed Release APK & Publish Future Updates
 1. Push this repository to GitHub (the workflow runs free on GitHub's `ubuntu-latest` runner).
 2. Open the **Actions** tab → **Build Gram Prohori Release APK** → click **Run workflow**.
-3. When the job succeeds, scroll down to **Artifacts** and download **`gram-prohori-release-apk`** (contains `app-release.apk`).
+3. When the job succeeds, scroll down to **Artifacts** and download **`gram-prohori-debug-apk`** (for quick test installs) or **`gram-prohori-release-apk`** (`app-release.apk`).
+4. **Releasing Future Updates Cleanly**:
+   - Keep the exact same permanent `ANDROID_KEYSTORE_*` secrets configured in GitHub Actions so newer APKs install seamlessly over older versions on members' phones.
+   - Increment `versionCode` in `android/app/build.gradle.kts` (or pass `version_code` in **Run workflow**), then push a version tag such as `git tag v1.2.0 && git push origin v1.2.0` — GitHub Actions automatically compiles the signed APK and attaches it to a GitHub Release.
 
 ---
 
-## 4. Deploy the FCM Push Notification Cloud Function
+## 4. Deploy Cloud Functions (FCM Push, Super Admin Claims & AI Assistant)
 Before running `firebase deploy`, note:
 - **Cost Explanation**: Firebase Cloud Messaging (FCM) push delivery itself is **100% free**. However, deploying **Cloud Functions (2nd gen)** (`firebase/functions/index.ts`) requires upgrading the Firebase project (`gen-lang-client-0432524673`) from the Spark plan to the **Blaze (pay-as-you-go)** plan because Google Cloud Functions v2 provisions Cloud Run and Artifact Registry containers behind the scenes. Under the Blaze free-tier quota, the first **2,000,000 function invocations per month** are free (a typical village community uses only a few dozen to a few hundred invocations per month).
+- **AI Assistant Secret (`GEMINI_API_KEY`)**: The `gramProhoriAiAssistant` Cloud Function requires setting your Gemini API key securely in Firebase Functions Secrets (never stored in the Android APK or GitHub):
+  ```bash
+  firebase functions:secrets:set GEMINI_API_KEY
+  ```
 
 Deploy from your local terminal after authenticating with `firebase login`:
 ```bash
@@ -58,24 +72,30 @@ firebase deploy --only functions
 ---
 
 ## 5. Step-by-Step Real-Device Testing on Two Android Phones
-Use **Phone A** (sender) and **Phone B** (receiver), ideally on different mobile networks or Wi-Fi:
+Use **Phone A** (Super Admin) and **Phone B** (Regular Member), ideally on different mobile networks or Wi-Fi:
 
 1. **Install APK on Both Phones**:
    - Transfer `app-release.apk` to Phone A and Phone B, allow "Install unknown apps" when prompted, and install.
-2. **Sign In & Register Different Accounts**:
-   - On **Phone A**, sign in with the Super Admin Google account (`freshfruitsvegetablesmart206@gmail.com`) and complete registration (Name, Village, Ward, Phone).
-   - On **Phone B**, sign in with a **different** Google account (ordinary member) and complete registration.
-3. **Verify Phone-Number Privacy & Super Admin Isolation**:
-   - Confirm **Phone B** sees **only** Emergency and Alerts tabs — **no Admin tab** and **no other member's phone number**.
-   - Confirm **Phone A** (Super Admin) sees the **Admin** tab, can view Phone B's private phone number, and can Suspend/Activate/Delete Phone B.
-4. **Grant Lock-Screen & Battery Permissions on Phone B**:
+2. **Sign In & Register Two Separate Accounts**:
+   - On **Phone A**, sign in with the verified Super Admin account (`freshfruitsvegetablesmart206@gmail.com`) and complete registration (Name, Village, Ward, Phone).
+   - On **Phone B**, sign in with a **different** verified account (ordinary member) and complete registration. Confirm Phone B enters **Awaiting Super Admin Approval** (`pending`) and cannot send alerts or see Admin controls.
+3. **Approve / Reject / Suspend & Verify Super Admin Isolation**:
+   - On **Phone A** (Super Admin → Admin tab), verify Phone B's private phone number is visible only to Phone A, and test **Approve / অনুমোদন** (and verify **Reject / প্রত্যাখ্যান**, **Suspend / স্থগিত**, **Activate / সক্রিয়**, and **Delete**).
+   - Confirm **Phone B** automatically unlocks Home, Member, Alert History, and More tabs — with **no Admin tab**, **no delete-alert button**, and **no other member's phone number**.
+4. **Verify Notification, Lock-Screen & Battery Readiness on Phone B**:
    - Grant **Location** and **Notifications** permissions when prompted.
-   - If running Android 14+, tap **"Enable Lock-Screen Alarm Permission (Settings)"** inside the app if shown and turn it ON.
-   - In Android **Settings → Apps → Gram Prohori → Battery**, choose **Unrestricted** (important on Xiaomi/Redmi, Realme, Oppo, and Vivo devices so background FCM is not killed).
+   - Check the **More / আরও** tab → **Push Alarm & Battery Readiness** card (or yellow/red banners on Home) and ensure:
+     - **Notification Permission** = `OK`
+     - **Battery Unrestricted Mode** = `OK` (tap **Configure** to set Battery to Unrestricted — critical on Xiaomi/Redmi, Realme, Oppo, Vivo)
+     - **Lock-Screen Full Alarm** = `OK` (Android 14+)
 5. **Test Closed-App + Locked-Screen Emergency Alert**:
    - On **Phone B**, swipe Gram Prohori completely out of Recent Apps (**app closed**) and press the power button (**screen locked**).
    - Wait 15 seconds, then on **Phone A** tap one of the three emergency buttons (e.g., **আগুন / Fire** or **চোর / ডাকাত**) and confirm.
-   - **Expected Result on Phone B**: Phone B's screen turns on over the lock screen, plays the alarm ringtone + vibrates, and displays `LockScreenAlertActivity` showing the emergency type, village/ward, reporter name, and GPS coordinates with an **Open Location on Map** button.
-6. **Test Resolution & Suspension**:
-   - On Phone A, mark the alert **Resolved** and verify it updates on Phone B.
-   - On Phone A's Admin tab, **Suspend** Phone B and verify Phone B can no longer submit alerts.
+   - **Expected Result on Phone B**: Phone B's screen turns on over the lock screen, plays the alarm ringtone + vibrates, and displays `LockScreenAlertActivity` showing the emergency type, village/ward, reporter name, and GPS coordinates with an **Open Location on Map** button. Repeat in reverse (Phone B sends alert -> Phone A receives alarm).
+6. **Test Gram Prohori AI Assistant & Issue Reporting**:
+   - Open **More / আরও → Gram Prohori AI Assistant** on both Phone A and Phone B.
+   - Verify Phone B receives helpful Bengali/English troubleshooting answers and can submit a Technical Issue Report, while Phone B **cannot** bypass Admin permissions or read other members' phone numbers.
+   - Verify Phone A sees Phone B's submitted Technical Issue Report in the **Admin** tab and can mark it Resolved with a note.
+7. **Test Dynamic Emergency Contacts Live Sync**:
+   - On **Phone A** (Super Admin → Admin tab → **Dynamic Emergency Contacts Manager**), click **Load Verified Nawabganj Defaults**, edit a phone number (e.g., Police Station or Hospital), and add a new contact.
+   - Without updating or restarting the APK on **Phone B**, open Home / **More (আরও)** on **Phone B** and verify the updated number and Last Updated timestamp appear automatically and the **CALL NOW** button dials the new number.
