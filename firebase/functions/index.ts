@@ -207,7 +207,9 @@ export const broadcastEmergencyAlert = onDocumentCreated(
     const tokenRefs: Array<{ token: string; ref: FirebaseFirestore.DocumentReference }> = [];
 
     for (const memberDoc of membersSnap.docs) {
-      if (memberDoc.id === reporterUid) continue;
+      // Include the reporter's device too. This guarantees the Super Admin
+      // receives the alert even when the Admin is the person who raised it,
+      // and gives every sender an on-device confirmation of the broadcast.
       const tokensSnap = await memberDoc.ref.collection('fcmTokens').get();
       for (const tokenDoc of tokensSnap.docs) {
         const token = tokenDoc.get('token');
