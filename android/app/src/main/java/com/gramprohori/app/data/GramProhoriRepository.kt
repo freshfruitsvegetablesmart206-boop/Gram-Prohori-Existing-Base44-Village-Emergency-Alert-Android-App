@@ -272,7 +272,7 @@ class GramProhoriRepository {
         ).await()
 
         val idToken = auth.currentUser?.getIdToken(false)?.await()?.token ?: return false
-        withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.IO) {
             val connection = (URL(pushGatewayUrl).openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = 15000
