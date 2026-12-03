@@ -192,8 +192,10 @@ fun GramProhoriRootScreen(repository: GramProhoriRepository) {
                     lang = nextProfile.preferredLang
                     if (nextProfile.isActive) {
                         scope.launch { runCatching { repository.syncFcmToken(user.uid) } }
+                    } else {
+                        scope.launch { runCatching { com.google.firebase.messaging.FirebaseMessaging.getInstance().unsubscribeFromTopic("gram_prohori_active").await() } }
                     }
-                } else if (nextProfile.status != "active") {
+                } else {
                     scope.launch { runCatching { com.google.firebase.messaging.FirebaseMessaging.getInstance().unsubscribeFromTopic("gram_prohori_active").await() } }
                 }
                 loadingProfile = false
