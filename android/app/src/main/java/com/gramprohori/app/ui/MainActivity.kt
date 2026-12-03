@@ -181,6 +181,7 @@ fun GramProhoriRootScreen(repository: GramProhoriRepository) {
         if (user == null || !isEmailVerified) {
             profile = null
             alerts = emptyList()
+            scope.launch { runCatching { com.google.firebase.messaging.FirebaseMessaging.getInstance().unsubscribeFromTopic("gram_prohori_active").await() } }
             onDispose { }
         } else {
             loadingProfile = true
@@ -192,7 +193,7 @@ fun GramProhoriRootScreen(repository: GramProhoriRepository) {
                     if (nextProfile.isActive) {
                         scope.launch { runCatching { repository.syncFcmToken(user.uid) } }
                     }
-                } else {
+                } else if (nextProfile.status != "active") {
                     scope.launch { runCatching { com.google.firebase.messaging.FirebaseMessaging.getInstance().unsubscribeFromTopic("gram_prohori_active").await() } }
                 }
                 loadingProfile = false
