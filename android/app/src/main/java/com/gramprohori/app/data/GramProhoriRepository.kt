@@ -263,6 +263,9 @@ class GramProhoriRepository {
     fun observeAlerts(onUpdate: (List<EmergencyAlert>) -> Unit): ListenerRegistration {
         return db.collection("alerts")
             .whereEqualTo("communityId", GramProhoriApp.COMMUNITY_ID)
+            // Match the Firestore Rules list constraint so ordinary members
+            // can safely query only visible active/resolved alerts.
+            .whereIn("status", listOf("active", "resolved"))
             .limit(100)
             .addSnapshotListener { snapshot, _ ->
                 if (snapshot == null) return@addSnapshotListener
