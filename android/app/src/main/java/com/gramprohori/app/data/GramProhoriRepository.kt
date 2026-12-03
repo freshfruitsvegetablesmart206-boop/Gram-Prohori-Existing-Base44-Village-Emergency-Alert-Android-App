@@ -23,7 +23,11 @@ import com.gramprohori.app.model.EmergencyType
 import com.gramprohori.app.model.IssueCategory
 import com.gramprohori.app.model.IssueReport
 import com.gramprohori.app.model.MemberProfile
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.UUID
 
 class GramProhoriRepository {
@@ -36,6 +40,7 @@ class GramProhoriRepository {
         )
     }
     private val bdPhoneRegex = Regex("^(\\+?880|0)?1[3-9][0-9]{8}$")
+    private val pushGatewayUrl = "https://old-term-4a0a.freshfruitsvegetablesmart206.workers.dev/v1/alerts"
     private val dynamicEmergencyPhoneRegex = Regex("^\\+?[0-9][0-9\\-\\s]{2,19}$")
 
     fun isValidEmergencyPhone(phone: String): Boolean {
@@ -206,6 +211,13 @@ class GramProhoriRepository {
     }
 
     suspend fun syncFcmToken(uid: String) {
+        require(auth.currentUser?.uid == uid && auth.currentUser?.isEmailVerified == true) { "Verified sign-in required" }
+        val member = getMemberProfile(uid)
+        if (member?.status != "active") {
+            runCatching { Firebase.messaging.unsubscribeFromTopic("gram_prohori_active").await() }
+            return
+        }
+        Firebase.messaging.subscribeToTopic("gram_prohori_active").await()
         val token = Firebase.messaging.token.await()
         if (token.length < 20) return
         val tokenId = EmergencyMessagingService.tokenDocumentId(token)
@@ -236,7 +248,7 @@ class GramProhoriRepository {
         longitude: Double,
         accuracyMeters: Double,
         hasGpsFix: Boolean
-    ) {
+    ): Boolean {
         require(profile.isActive) { "Only approved active members can send emergency alerts" }
         val alertId = "alert_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(6)}"
         db.collection("alerts").document(alertId).set(
@@ -258,6 +270,26 @@ class GramProhoriRepository {
                 "updatedAt" to FieldValue.serverTimestamp()
             )
         ).await()
+
+        val idToken = auth.currentUser?.getIdToken(false)?.await()?.token ?: return false
+        withContext(Dispatchers.IO) {
+            val connection = (URL(pushGatewayUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 15000
+                readTimeout = 20000
+                doOutput = true
+                setRequestProperty("Authorization", "Bearer $idToken")
+                setRequestProperty("Content-Type", "application/json")
+            }
+            try {
+                connection.outputStream.use {
+                    it.write("""{"alertId":"$alertId"}""".toByteArray(Charsets.UTF_8))
+                }
+                connection.responseCode in 200..299
+            } finally {
+                connection.disconnect()
+            }
+        }
     }
 
     fun observeAlerts(onUpdate: (List<EmergencyAlert>) -> Unit): ListenerRegistration {
