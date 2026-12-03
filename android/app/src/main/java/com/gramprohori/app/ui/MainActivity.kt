@@ -586,9 +586,9 @@ fun GramProhoriRootScreen(repository: GramProhoriRepository) {
                                             hasGpsFix = hasFix
                                         )
                                         statusMessage = if (isBn) {
-                                            "সতর্কতা সকল অনুমোদিত সদস্যের কাছে পাঠানো হয়েছে।"
+                                            "জরুরি সতর্কতা জমা হয়েছে। সদস্যদের ফোনে নোটিফিকেশন পৌঁছেছে কি না পরীক্ষা করুন।"
                                         } else {
-                                            "Emergency alert broadcast to all approved members."
+                                            "Emergency alert submitted. Check member devices to confirm push delivery."
                                         }
                                     }.onFailure {
                                         statusMessage = it.message
