@@ -119,7 +119,15 @@ function fieldString(doc, key) {
 }
 export default {
   async fetch(request, env) {
-    if (request.method === "OPTIONS") return new Response(null, { status: 204 });
+    if (request.method === "OPTIONS") return new Response(null, {
+      status: 204,
+      headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-headers": "Authorization, Content-Type",
+        "access-control-max-age": "86400",
+      },
+    });
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ service: "gram-prohori-push", status: "ready-for-config", topic: TOPIC });
