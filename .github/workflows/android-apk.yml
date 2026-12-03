@@ -9,6 +9,7 @@ on:
       - 'v*.*.*'
     paths:
       - 'android/**'
+      - 'google-services.json'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
     inputs:
@@ -80,16 +81,27 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Decode Firebase google-services.json from secret
+      - name: Configure Firebase Android app
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
-          if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then
-            echo "::error::Missing secret GOOGLE_SERVICES_JSON_BASE64. Encode android/app/google-services.json with base64 and add it under GitHub Settings -> Secrets and variables -> Actions."
+          set -euo pipefail
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '[:space:]' | base64 --decode > android/app/google-services.json
+          elif [ -f "google-services.json" ]; then
+            cp google-services.json android/app/google-services.json
+          else
+            echo "::error::Firebase Android config missing. Provide GOOGLE_SERVICES_JSON_BASE64 or commit google-services.json at repository root."
             exit 1
           fi
-          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '[:space:]' | base64 --decode > android/app/google-services.json
           python3 -m json.tool android/app/google-services.json > /dev/null
+          python3 - <<'PY'
+          import json
+          d=json.load(open("android/app/google-services.json"))
+          assert d["project_info"]["project_id"] == "gen-lang-client-0432524673", "Wrong Firebase project"
+          assert d["client"][0]["client_info"]["android_client_info"]["package_name"] == "com.gramprohori.app", "Wrong Android package"
+          print("Firebase Android configuration verified.")
+          PY
 
       - name: Configure release signing keystore
         env:
