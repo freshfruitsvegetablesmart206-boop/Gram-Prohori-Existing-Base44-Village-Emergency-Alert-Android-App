@@ -189,6 +189,11 @@ fun GramProhoriRootScreen(repository: GramProhoriRepository) {
                 profile = nextProfile
                 if (nextProfile != null) {
                     lang = nextProfile.preferredLang
+                    if (nextProfile.isActive) {
+                        scope.launch { runCatching { repository.syncFcmToken(user.uid) } }
+                    }
+                } else {
+                    scope.launch { runCatching { com.google.firebase.messaging.FirebaseMessaging.getInstance().unsubscribeFromTopic("gram_prohori_active").await() } }
                 }
                 loadingProfile = false
             }
@@ -577,7 +582,7 @@ fun GramProhoriRootScreen(repository: GramProhoriRepository) {
                                 scope.launch {
                                     val (lat, lng, acc, hasFix) = fetchDeviceGps(context)
                                     runCatching {
-                                        repository.sendZeroTextEmergencyAlert(
+                                        val pushQueued = repository.sendZeroTextEmergencyAlert(
                                             profile = profile!!,
                                             type = selected,
                                             latitude = lat,
@@ -585,10 +590,12 @@ fun GramProhoriRootScreen(repository: GramProhoriRepository) {
                                             accuracyMeters = acc,
                                             hasGpsFix = hasFix
                                         )
-                                        statusMessage = if (isBn) {
-                                            "জরুরি সতর্কতা জমা হয়েছে। সদস্যদের ফোনে নোটিফিকেশন পৌঁছেছে কি না পরীক্ষা করুন।"
+                                        statusMessage = if (pushQueued) {
+                                            if (isBn) "জরুরি সতর্কতা Push সার্ভারে পাঠানো হয়েছে। সব ফোনে পৌঁছেছে কি না পরীক্ষা করুন।"
+                                            else "Emergency alert submitted to push gateway. Verify delivery on member devices."
                                         } else {
-                                            "Emergency alert submitted. Check member devices to confirm push delivery."
+                                            if (isBn) "জরুরি সতর্কতা জমা হয়েছে, কিন্তু Push পাঠানো নিশ্চিত হয়নি। Admin-কে জানান।"
+                                            else "Emergency alert saved, but push delivery was not confirmed. Notify the Admin."
                                         }
                                     }.onFailure {
                                         statusMessage = it.message
