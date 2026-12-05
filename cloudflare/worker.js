@@ -130,7 +130,16 @@ export default {
     });
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ service: "gram-prohori-push", status: "ready-for-config", topic: TOPIC });
+      const configured = Boolean(
+        env.FIREBASE_PROJECT_ID &&
+        env.FIRESTORE_DATABASE_ID &&
+        env.FIREBASE_SERVICE_ACCOUNT_JSON
+      );
+      return json({
+        service: "gram-prohori-push",
+        status: configured ? "configured" : "missing-config",
+        topic: TOPIC,
+      });
     }
     if (request.method !== "POST" || url.pathname !== "/v1/alerts") {
       return json({ error: "Not found" }, 404);
