@@ -34,7 +34,8 @@ Secret:
 Firebase Spark-এ Cloud Functions deploy করা যায় না; এই পদ্ধতিতে Worker Cloudflare-এ চলে। Google API permission ও Cloudflare Free limits প্রযোজ্য। Google Cloud-এ billing prompt এলে Blaze/paid billing enable করবেন না; থামুন এবং আগে খরচ/সীমা যাচাই করুন।
 
 ## শেষ যাচাই
-- Worker GET /health response `status: ready-for-config` দেখায়—এটি শুধু Worker runtime check, push test নয়।
-- Worker-এ secrets যোগ ও Deploy করতে হবে।
+- Worker deploy করার পর GET `/health`-এ `status: missing-config` এলে প্রয়োজনীয় variables/secret অনুপস্থিত; `status: configured` এলে শুধু এগুলো উপস্থিত আছে বোঝায়—Service Account key সঠিক, Firestore permission কার্যকর, বা FCM delivery সফল হয়েছে—এটি প্রমাণ করে না।
+- GitHub-এর `cloudflare/worker.js` পরিবর্তন Cloudflare Worker `old-term-4a0a`-এ আলাদাভাবে Deploy করতে হবে; GitHub-এ কোড থাকা মানেই Cloudflare-এ Deploy হওয়া নয়।
+- বাস্তব Push পরীক্ষা করার আগে দুই বা ততোধিক নিয়ন্ত্রিত Android ডিভাইসে একই FCM topic-এ subscribe হয়েছে নিশ্চিত করুন।
 - Android-এর নতুন APK ইনস্টল করতে হবে; active profile হলে app FCM topic subscribe করবে।
 - অন্তত দুইটি ফোনে test alert পাঠিয়ে app closed ও screen locked অবস্থায় notification এসেছে কি না দেখতে হবে।
